@@ -2,7 +2,7 @@
 
 ## 1. Range
 
-Outline — [README](../../README.md) **§5**.
+Implementado em [`Blablacar.mch`](../../Blablacar.mch) — [README](../../README.md) **§5**.
 
 Depende de **E2** (pedidos com status e ocupação).
 
@@ -16,7 +16,7 @@ Nenhum set novo obrigatório. Reutiliza `REQ_STATUS` (`cancelled_req`) e `TRIP_S
 
 ## 3. VARIABLES
 
-Sem variáveis novas previstas; efeito sobre:
+Sem variáveis novas; efeito sobre:
 
 - `req_status`
 - `occupation`
@@ -28,17 +28,17 @@ Sem variáveis novas previstas; efeito sobre:
 
 - Cancelar pedido `accepted` restaura ocupação coerente (`occupation <= seats`)
 - Se viagem estava `full` e liberou vaga → volta a `open`
-- Viagem `cancelled` ⇒ pedidos ativos da viagem em `cancelled_req` (sem `pending`/`accepted`)
-- Não cancelar viagem `ongoing` / `finished` (guards; fora do escopo atual do domínio)
+- Viagem `ongoing` / `finished` / `cancelled` ⇒ sem pedidos `pending`
+- Não cancelar viagem `ongoing` / `finished` (guards)
 
 ---
 
-## 5. OPERATIONS (esqueleto previsto)
+## 5. OPERATIONS
 
 | Operação | Pré-condições / efeito |
 |----------|-------------------------|
-| `cancel_request(r)` | `req_status(r) : {pending, accepted}`; se `accepted`, libera `req_seats(r)` na ocupação; se ficou vaga e status era `full` → `open`; pedido → `cancelled_req` |
-| `cancel_trip(t)` | `trip_status(t) : {open, full}`; viagem → `cancelled`; todos os pedidos ativos da viagem → `cancelled_req` |
+| `cancel_request(rr)` | `req_status(rr) : {pending, accepted}` e viagem em `{open, full}`; se `accepted`, libera `req_seats(rr)` e força `open`; pedido → `cancelled_req` |
+| `cancel_trip(tt)` | `trip_status(tt) : {open, full}`; viagem → `cancelled`; pedidos ativos → `cancelled_req`; `occupation(tt) := 0` |
 
 ---
 

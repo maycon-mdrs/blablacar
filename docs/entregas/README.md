@@ -8,10 +8,10 @@ Documentação incremental da especificação B do sistema de caronas. Os artefa
 
 | Entrega | Documento | Range (README) | Status do modelo |
 |---------|-----------|----------------|------------------|
-| **E1** | [01-usuarios-criar-viagem.md](01-usuarios-criar-viagem.md) | §§1–2 | Implementado (`register`/`verify_user`/`create_trip` com corpo real) |
+| **E1** | [01-usuarios-criar-viagem.md](01-usuarios-criar-viagem.md) | §§1–2 | Implementado (`register`/`verify_user`/`set_score`/`create_trip` com corpo real) |
 | **E2** | [02-pedido-aceitar-recusar.md](02-pedido-aceitar-recusar.md) | §§3–4 | Implementado (`request_ride`/`accept_request`/`refuse_request`/`auto_accept_fitting`) |
-| **E3** | [03-cancelamentos.md](03-cancelamentos.md) | §5 | Outline |
-| **E4** | [04-iniciar-concluir-consultas.md](04-iniciar-concluir-consultas.md) | §§6–9 | Outline |
+| **E3** | [03-cancelamentos.md](03-cancelamentos.md) | §5 | Implementado (`cancel_request`/`cancel_trip`) |
+| **E4** | [04-iniciar-concluir-consultas.md](04-iniciar-concluir-consultas.md) | §§6–9 | Implementado (`start_trip`/`finish_trip`, histórico `hist`/`history_len`, consultas escalares) |
 
 ## Template de documento de entrega
 
@@ -25,20 +25,16 @@ Cada arquivo `0N-nome.md` segue esta estrutura:
 6. **Fora de escopo** — o que fica para a próxima entrega
 7. **Checklist ProB** — o que animar / checar nesta entrega
 
-## Convenção do esqueleto B
+## Antes de animar no ProB2-UI
 
-Nesta fase as operações têm apenas pré-condições; o corpo permanece `skip`:
+1. **`MAXINT` ≥ 20** — no ProB, `NAT` é `0..MAXINT` (não “todos os naturais”). O padrão costuma ser baixo (ex.: 3). Com `max_seats = 8` e preços como `10`, prefira `MAXINT` ≥ 20 nas preferências; senão `create_trip` e afins ficam desabilitados ou quebram a pré-condição.
+2. **`set_score` antes de `request_ride`** — `register` inicia `score = 0` e o contexto fixa `min_score = 3`. Sem `set_score(u, n)` com `n ≥ 3`, o passageiro nunca consegue pedir carona.
 
-```
-op_name(params) =
-  PRE
-    /* guards */
-  THEN
-    skip
-  END
-```
+Cenário completo sugerido: ver [visão do modelo §4](../visao-do-modelo.md#4-caminho-da-apresentação).
 
-Corpos (`THEN` com atribuições) entram em entregas posteriores, quando o estado correspondente estiver modelado.
+## Convenção B
+
+As entregas E1–E4 estão implementadas com corpos reais em [`Blablacar.mch`](../../Blablacar.mch) (sem `skip`).
 
 ### Assinaturas concretas
 

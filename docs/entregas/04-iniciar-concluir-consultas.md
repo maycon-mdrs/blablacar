@@ -2,7 +2,7 @@
 
 ## 1. Range
 
-Outline — [README](../../README.md) **§§6–9** (ciclo de vida restante, consolidação de status, consultas).
+Implementado em [`Blablacar.mch`](../../Blablacar.mch) — [README](../../README.md) **§§6–9** (ciclo de vida restante, consolidação de status, consultas).
 
 Depende de **E2/E3** (ocupação, pedidos, cancelamentos).
 
@@ -19,7 +19,9 @@ Reutiliza `TRIP_STATUS` / `REQ_STATUS` já introduzidos. Sem sets novos obrigat�
 | Variável | Intenção |
 |----------|----------|
 | `history_len` | Tamanho do histórico (`NAT`) |
-| `history_at` | Função `1..history_len --> TRIPS` (posição → viagem `finished`) |
+| `hist` | Função injetora `1..history_len >-> trips` (posição → viagem `finished`) |
+
+> A variável chama-se `hist` (e não `history_at`) para não colidir com a operação de consulta `history_at`.
 
 Status `ongoing` e `finished` passam a ser alcançáveis via operações desta entrega.
 
@@ -30,13 +32,13 @@ Status `ongoing` e `finished` passam a ser alcançáveis via operações desta e
 ## 4. INVARIANT (a acrescentar)
 
 - Viagem `ongoing` / `finished` / `cancelled` ⇒ sem pedidos `pending`
-- Domínio de `history_at` = `1..history_len`; imagem ⊆ viagens com `trip_status = finished`
-- Ordem do histórico preservada (append ao concluir: `history_len := history_len + 1` e `history_at(history_len) := t`)
+- Domínio de `hist` = `1..history_len`; imagem ⊆ viagens com `trip_status = finished`; `hist` injetora
+- Ordem do histórico preservada (append ao concluir: `history_len := history_len + 1` e `hist(history_len+1) := t`)
 - Demais invariantes de §7–§8 já cobertos em E1–E3 permanecem
 
 ---
 
-## 5. OPERATIONS (esqueleto previsto)
+## 5. OPERATIONS
 
 Assinaturas **concretas** (só escalares); ver [convenção](README.md#assinaturas-concretas).
 
@@ -44,29 +46,27 @@ Assinaturas **concretas** (só escalares); ver [convenção](README.md#assinatur
 
 | Operação | Pré-condições / efeito |
 |----------|-------------------------|
-| `start_trip(t)` | status `open` ou `full`; `occupation(t) >= 1`; → `ongoing`; pedidos `pending` da viagem → `refused` |
-| `finish_trip(t)` | status `ongoing`; → `finished`; append de `t` no histórico |
+| `start_trip(tt)` | status `open` ou `full`; `occupation(tt) >= 1`; → `ongoing`; pedidos `pending` da viagem → `refused` |
+| `finish_trip(tt)` | status `ongoing`; → `finished`; append de `tt` em `hist` |
 
 ### Consultas (§9) — leitura com retorno escalar
 
 | Operação | Retorno | Significado |
 |----------|---------|-------------|
-| `nn <-- remaining_seats(t)` | `NAT` | `seats(t) - occupation(t)` |
-| `bb <-- is_verified(u)` | `BOOL` | `verified(u)` |
-| `nn <-- user_score(u)` | `0..5` | `score(u)` |
-| `st <-- get_trip_status(t)` | `TRIP_STATUS` | `trip_status(t)` |
-| `st <-- get_req_status(r)` | `REQ_STATUS` | `req_status(r)` |
-| `nn <-- get_req_seats(r)` | `NAT` | `req_seats(r)` |
-| `bb <-- is_accepted_on(t, u)` | `BOOL` | `TRUE` se existe pedido `accepted` de `u` em `t` |
-| `dd <-- get_driver(t)` | `USERS` | motorista |
-| `oo <-- get_origin(t)` | `LOCATIONS` | origem |
-| `de <-- get_destination(t)` | `LOCATIONS` | destino |
-| `pp <-- get_price(t)` | `NAT` | preço por vaga |
+| `nn <-- remaining_seats(tt)` | `NAT` | `seats(tt) - occupation(tt)` |
+| `bb <-- is_verified(uu)` | `BOOL` | `verified(uu)` |
+| `nn <-- user_score(uu)` | `0..5` | `score(uu)` |
+| `st <-- get_trip_status(tt)` | `TRIP_STATUS` | `trip_status(tt)` |
+| `st <-- get_req_status(rr)` | `REQ_STATUS` | `req_status(rr)` |
+| `nn <-- get_req_seats(rr)` | `NAT` | `req_seats(rr)` |
+| `bb <-- is_accepted_on(tt, uu)` | `BOOL` | `TRUE` se existe pedido `accepted` de `uu` em `tt` |
+| `dd <-- get_driver(tt)` | `USERS` | motorista |
+| `oo <-- get_origin(tt)` | `LOCATIONS` | origem |
+| `de <-- get_destination(tt)` | `LOCATIONS` | destino |
+| `pp <-- get_price(tt)` | `NAT` | preço por vaga |
 | `nn <-- history_length` | `NAT` | `history_len` |
-| `tt <-- history_at(i)` | `TRIPS` | viagem na posição `i` (`i : 1..history_len`) |
-| `nn <-- history_position(t)` | `NAT` | índice de `t` no histórico (`t` já `finished`) |
-
-Corpos podem permanecer `skip` até a implementação da E4 no `.mch` (para consultas, o `THEN` futuro atribui o escalar de saída).
+| `tt <-- history_at(ii)` | `TRIPS` | viagem na posição `ii` (`ii : 1..history_len`) |
+| `nn <-- history_position(tt)` | `NAT` | índice de `tt` no histórico (`tt` já `finished`) |
 
 ---
 

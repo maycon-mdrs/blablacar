@@ -80,6 +80,11 @@ stateDiagram-v2
 
 Um cenário só, na ordem em que vale animar no ProB. Dois usuários, uma viagem de 2 vagas, o passageiro pede as 2, o aceite lota, a viagem anda e entra no histórico.
 
+**Antes de animar no ProB2-UI:**
+
+- Preferência **`MAXINT` ≥ 20** — no ProB, `NAT` = `0..MAXINT`; o default costuma ser pequeno demais para `max_seats = 8` e preços típicos.
+- Chamar **`set_score`** no passageiro (nota ≥ `min_score`, hoje 3) depois do cadastro; `register` deixa `score = 0`.
+
 ```mermaid
 sequenceDiagram
   actor Motorista
@@ -87,7 +92,7 @@ sequenceDiagram
   participant M as Blablacar
 
   Motorista->>M: register, verify_user
-  Passageiro->>M: register, verify_user
+  Passageiro->>M: register, verify_user, set_score
   Motorista->>M: create_trip (2 vagas)
   Note over M: viagem open, occupation 0
   Passageiro->>M: request_ride (2 vagas)

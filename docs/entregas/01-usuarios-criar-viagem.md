@@ -99,8 +99,7 @@ Invariantes de pedidos / motorista-não-passageiro / `open`⇔vaga livre / `full
 |----------|---------------|------------------------|
 | `register(u)` | `u : USERS` ∧ `u /: users` | inclui `u` em `users`, `verified(u) := FALSE`, `score(u) := 0` |
 | `verify_user(u)` | `u : users` ∧ `verified(u) = FALSE` | `verified(u) := TRUE` |
-
-Sem operação de alterar score na E1: a pontuação nasce 0 no cadastro e não muda nesta entrega.
+| `set_score(u, n)` | `u : users` ∧ `n : 0..5` | `score(u) := n` (necessário para animar pedidos com `min_score = 3`) |
 
 ### Viagens
 
@@ -121,9 +120,11 @@ Sem operação de alterar score na E1: a pontuação nasce 0 no cadastro e não 
 
 ## 7. Checklist ProB
 
+> Preferências: ver [Antes de animar no ProB2-UI](README.md#antes-de-animar-no-prob2-ui) (`MAXINT` ≥ 20).
+
 - [ ] Carregar `Blablacar.mch` (que vê `Blablacar_ctx`) sem erro de sintaxe
 - [ ] Inicialização (`INITIALISATION`) deixa invariantes verdadeiros
-- [ ] Animar `register` → `verify_user` → `create_trip`
+- [ ] Animar `register` → `verify_user` → `set_score` → `create_trip`
 - [ ] Recusar (guard falso) `create_trip` com origem = destino
 - [ ] Recusar `create_trip` com motorista não verificado
-- [ ] Confirmar que o estado muda como esperado após cada operação (`register`, `verify_user`, `create_trip`)
+- [ ] Confirmar que o estado muda como esperado após cada operação (`register`, `verify_user`, `set_score`, `create_trip`)

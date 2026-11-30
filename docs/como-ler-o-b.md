@@ -75,6 +75,8 @@ Constante não é variável: nenhuma operação atribui um valor novo a ela.
 
 `min_score` já está declarado porque faz parte do domínio do usuário. A operação que consulta essa nota (pedir carona) só entra na E2.
 
+No ProB, `NAT` é interpretado como `0..MAXINT` (não o conjunto infinito). Com `max_seats = 8` e preços ≥ 4, use **`MAXINT` ≥ 20** nas preferências do ProB2-UI. Além disso, `register` inicia `score = 0`: chame **`set_score`** com nota ≥ `min_score` antes de `request_ride`. Detalhes em [entregas/README](entregas/README.md#antes-de-animar-no-prob2-ui).
+
 ## `VARIABLES` — o estado, sem “objetos”
 
 B não tem struct nem classe. Cada atributo é uma variável separada, em geral uma **função** do identificador para o valor:

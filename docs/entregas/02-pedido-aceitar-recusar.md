@@ -50,14 +50,16 @@ Nenhum set novo. `REQUESTS` e `REQ_STATUS = {pending, accepted, refused, cancell
 
 ---
 
-## 6. Fora de escopo
+## 6. Fora de escopo (já coberto em E3/E4)
 
-- Cancelar pedido / viagem → **E3**
-- `ongoing` / `finished` / histórico / consultas → **E4**
+- Cancelar pedido / viagem → **E3** (implementado)
+- `ongoing` / `finished` / histórico / consultas → **E4** (implementado)
 
 ---
 
 ## 7. Checklist ProB
+
+> Sem `set_score` (≥ `min_score`) no passageiro, `request_ride` não habilita. Ver [Antes de animar no ProB2-UI](README.md#antes-de-animar-no-prob2-ui).
 
 - [ ] Pedido na própria viagem bloqueado
 - [ ] Pedido duplicado ativo bloqueado
