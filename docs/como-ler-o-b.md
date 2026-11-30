@@ -66,16 +66,16 @@ PROPERTIES
   min_score : 0..5 &
   max_seats : NAT1 &
   max_seats = 8 &
-  min_score = 3
+  min_score = 0
 ```
 
 Constante não é variável: nenhuma operação atribui um valor novo a ela.
 
-`PROPERTIES` diz o que se sabe sobre elas. As duas primeiras linhas são o **tipo** (`min_score` está entre 0 e 5; `max_seats` é um natural maior ou igual a 1). As duas últimas **fixam** o valor, para o ProB animar um único sistema (nota mínima 3, no máximo 8 vagas).
+`PROPERTIES` diz o que se sabe sobre elas. As duas primeiras linhas são o **tipo** (`min_score` está entre 0 e 5; `max_seats` é um natural maior ou igual a 1). As duas últimas **fixam** o valor, para o ProB animar um único sistema (nota mínima 0 por enquanto, no máximo 8 vagas).
 
 `min_score` já está declarado porque faz parte do domínio do usuário. A operação que consulta essa nota (pedir carona) só entra na E2.
 
-No ProB, `NAT` é interpretado como `0..MAXINT` (não o conjunto infinito). Com `max_seats = 8` e preços ≥ 4, use **`MAXINT` ≥ 20** nas preferências do ProB2-UI. Além disso, `register` inicia `score = 0`: chame **`set_score`** com nota ≥ `min_score` antes de `request_ride`. Detalhes em [entregas/README](entregas/README.md#antes-de-animar-no-prob2-ui).
+No ProB, `NAT` é interpretado como `0..MAXINT` (não o conjunto infinito). Com `max_seats = 8` e preços ≥ 4, use **`MAXINT` ≥ 20** nas preferências do ProB2-UI. Com `min_score = 0`, o `score` inicial do `register` já basta para `request_ride`; se a nota mínima subir, use `set_score`. Detalhes em [entregas/README](entregas/README.md#antes-de-animar-no-prob2-ui).
 
 ## `VARIABLES` — o estado, sem “objetos”
 

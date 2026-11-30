@@ -14,5 +14,5 @@ PROPERTIES
   min_score : 0..5 &
   max_seats : NAT1 &
   max_seats = 8 &
-  min_score = 3
+  min_score = 0
 END

@@ -59,7 +59,7 @@ Nenhum set novo. `REQUESTS` e `REQ_STATUS = {pending, accepted, refused, cancell
 
 ## 7. Checklist ProB
 
-> Sem `set_score` (≥ `min_score`) no passageiro, `request_ride` não habilita. Ver [Antes de animar no ProB2-UI](README.md#antes-de-animar-no-prob2-ui).
+> Com `min_score = 0`, `request_ride` funciona com a nota inicial do cadastro. Se `min_score` subir, use `set_score`. Ver [Antes de animar no ProB2-UI](README.md#antes-de-animar-no-prob2-ui).
 
 - [ ] Pedido na própria viagem bloqueado
 - [ ] Pedido duplicado ativo bloqueado

@@ -28,7 +28,7 @@ Cada arquivo `0N-nome.md` segue esta estrutura:
 ## Antes de animar no ProB2-UI
 
 1. **`MAXINT` ≥ 20** — no ProB, `NAT` é `0..MAXINT` (não “todos os naturais”). O padrão costuma ser baixo (ex.: 3). Com `max_seats = 8` e preços como `10`, prefira `MAXINT` ≥ 20 nas preferências; senão `create_trip` e afins ficam desabilitados ou quebram a pré-condição.
-2. **`set_score` antes de `request_ride`** — `register` inicia `score = 0` e o contexto fixa `min_score = 3`. Sem `set_score(u, n)` com `n ≥ 3`, o passageiro nunca consegue pedir carona.
+2. **`set_score` e `min_score`** — `register` inicia `score = 0`. Hoje o contexto usa `min_score = 0`, então dá para pedir carona sem subir a nota. Se subir `min_score` depois, use `set_score(u, n)` com `n ≥ min_score` antes de `request_ride`.
 
 Cenário completo sugerido: ver [visão do modelo §4](../visao-do-modelo.md#4-caminho-da-apresentação).
 

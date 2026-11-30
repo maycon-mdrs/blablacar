@@ -99,7 +99,7 @@ Invariantes de pedidos / motorista-não-passageiro / `open`⇔vaga livre / `full
 |----------|---------------|------------------------|
 | `register(u)` | `u : USERS` ∧ `u /: users` | inclui `u` em `users`, `verified(u) := FALSE`, `score(u) := 0` |
 | `verify_user(u)` | `u : users` ∧ `verified(u) = FALSE` | `verified(u) := TRUE` |
-| `set_score(u, n)` | `u : users` ∧ `n : 0..5` | `score(u) := n` (necessário para animar pedidos com `min_score = 3`) |
+| `set_score(u, n)` | `u : users` ∧ `n : 0..5` | `score(u) := n` (útil se `min_score` for maior que 0) |
 
 ### Viagens
 

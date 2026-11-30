@@ -338,7 +338,7 @@ END
 &
 THEORY Formulas IS
 ((NAT) = (((0) .. (2147483647)))) & ((INT) = (((-2147483647) .. (2147483647))));
-USERS: FIN(INTEGER) & not(USERS = {}) & TRIPS: FIN(INTEGER) & not(TRIPS = {}) & LOCATIONS: FIN(INTEGER) & not(LOCATIONS = {}) & REQUESTS: FIN(INTEGER) & not(REQUESTS = {}) & ((1..5)*{TRIP_STATUS}): FIN(NATURAL*{TRIP_STATUS})& not(((1..5)*{TRIP_STATUS}) = {}) & ((1..4)*{REQ_STATUS}): FIN(NATURAL*{REQ_STATUS})& not(((1..4)*{REQ_STATUS}) = {}) & ((min_score) : (((0) .. (5)))) & ((max_seats) : ((NAT-{0}))) & ((max_seats) = (8)) & ((min_score) = (3));
+USERS: FIN(INTEGER) & not(USERS = {}) & TRIPS: FIN(INTEGER) & not(TRIPS = {}) & LOCATIONS: FIN(INTEGER) & not(LOCATIONS = {}) & REQUESTS: FIN(INTEGER) & not(REQUESTS = {}) & ((1..5)*{TRIP_STATUS}): FIN(NATURAL*{TRIP_STATUS})& not(((1..5)*{TRIP_STATUS}) = {}) & ((1..4)*{REQ_STATUS}): FIN(NATURAL*{REQ_STATUS})& not(((1..4)*{REQ_STATUS}) = {}) & ((min_score) : (((0) .. (5)))) & ((max_seats) : ((NAT-{0}))) & ((max_seats) = (8)) & ((min_score) = (0));
 ((rr) : ({}));
 ((tt) : ({}));
 ((({} )(tt)) = ((1|->TRIP_STATUS)));

@@ -15,7 +15,7 @@ Antes da extração, `Blablacar.mch` concentrava `SETS`, `CONSTANTS`, `PROPERTIE
 
 Extrair uma máquina de contexto, vista (`SEES`) pela máquina de sistema:
 
-- **Contexto** ([`Blablacar_ctx.mch`](../../Blablacar_ctx.mch)): `SETS` (`USERS`, `TRIPS`, `LOCATIONS`, `REQUESTS`, `TRIP_STATUS`, `REQ_STATUS`), `CONSTANTS` (`min_score`, `max_seats`), `PROPERTIES` (`min_score : 0..5`, `max_seats : NAT1`, `max_seats = 8`, `min_score = 3`). O sufixo `_ctx` é o dos exemplos do professor: as máquinas `Club_2_ctx`, `Access_ctx` e `Calculator_ctx`.
+- **Contexto** ([`Blablacar_ctx.mch`](../../Blablacar_ctx.mch)): `SETS` (`USERS`, `TRIPS`, `LOCATIONS`, `REQUESTS`, `TRIP_STATUS`, `REQ_STATUS`), `CONSTANTS` (`min_score`, `max_seats`), `PROPERTIES` (`min_score : 0..5`, `max_seats : NAT1`, `max_seats = 8`, `min_score = 0`). O sufixo `_ctx` é o dos exemplos do professor: as máquinas `Club_2_ctx`, `Access_ctx` e `Calculator_ctx`.
 - **Sistema** (`Blablacar.mch`): `VARIABLES`, `INVARIANT`, `INITIALISATION`, `OPERATIONS`. Tem `SEES Blablacar_ctx` em vez de declarar `SETS`/`CONSTANTS`/`PROPERTIES` localmente.
 
 Não se cria mais de uma máquina de sistema nesta etapa. Usuários, viagens, pedidos e histórico continuam numa única `Blablacar`, porque as regras que os conectam (ocupação = soma das vagas aceitas, aceite que lota vira `full` e recusa `pending` restantes, cancelamento que devolve vaga) atravessam esses dados e ficariam mais difíceis de expressar e animar se partidas em máquinas `INCLUDES`/`IMPORTS` nesta fase. Divisão em componentes fica em aberto para o refinamento (entrega 2), se fizer sentido depois de ter os corpos das operações completos.
