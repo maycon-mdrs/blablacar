@@ -1,0 +1,17 @@
+/exemplos
+*.bkt
+*.pmd
+*.pou
+*.pmm
+bdp/
+expand_src/
+*.o
+*.exe
+c/*.h
+!c/README.md
+c/Blablacar*.c
+c/Users*.c
+c/Trips*.c
+c/Requests*.c
+c/History*.c
+c/Blablacar_ctx*.c

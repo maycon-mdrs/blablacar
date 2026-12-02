@@ -1,0 +1,8 @@
+IMPLEMENTATION Blablacar_ctx_i
+REFINES Blablacar_ctx
+VALUES
+  USERS = 1..20;
+  TRIPS = 1..50;
+  LOCATIONS = 1..30;
+  REQUESTS = 1..100
+END

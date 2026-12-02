@@ -1,0 +1,68 @@
+REFINEMENT UsersR
+REFINES
+  Users
+SEES
+  Blablacar_ctx
+VARIABLES
+  u_flag,
+  u_verified_arr,
+  u_score_arr
+INVARIANT
+  u_flag : USERS --> BOOL &
+  u_verified_arr : USERS --> BOOL &
+  u_score_arr : USERS --> 0..5 &
+  u_set = u_flag~[{TRUE}] &
+  u_verified = (u_set <| u_verified_arr) &
+  u_score = (u_set <| u_score_arr)
+INITIALISATION
+  u_flag := USERS * {FALSE} ||
+  u_verified_arr := USERS * {FALSE} ||
+  u_score_arr := USERS * {0}
+OPERATIONS
+  rr <-- u_register(uu) =
+  BEGIN
+    IF uu : USERS & u_flag(uu) = FALSE THEN
+      rr := ok ||
+      u_flag(uu) := TRUE ||
+      u_verified_arr(uu) := FALSE ||
+      u_score_arr(uu) := 0
+    ELSE
+      rr := failed
+    END
+  END;
+
+  rr <-- u_verify_user(uu) =
+  BEGIN
+    IF uu : USERS & u_flag(uu) = TRUE & u_verified_arr(uu) = FALSE THEN
+      rr := ok ||
+      u_verified_arr(uu) := TRUE
+    ELSE
+      rr := failed
+    END
+  END;
+
+  rr <-- u_set_score(uu, nn) =
+  BEGIN
+    IF uu : USERS & u_flag(uu) = TRUE & nn : 0..5 THEN
+      rr := ok ||
+      u_score_arr(uu) := nn
+    ELSE
+      rr := failed
+    END
+  END;
+
+  bb <-- u_is_verified(uu) =
+  BEGIN
+    bb := u_verified_arr(uu)
+  END;
+
+  nn <-- u_user_score(uu) =
+  BEGIN
+    nn := u_score_arr(uu)
+  END;
+
+  bb <-- user_exists(uu) =
+  BEGIN
+    bb := u_flag(uu)
+  END
+END

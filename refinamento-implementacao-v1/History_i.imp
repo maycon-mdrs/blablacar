@@ -1,0 +1,96 @@
+IMPLEMENTATION History_i
+REFINES
+  HistoryR
+SEES
+  Blablacar_ctx
+CONCRETE_VARIABLES
+  h_len,
+  h_arr
+INVARIANT
+  h_len : 0..max_hist &
+  h_arr : 1..max_hist --> TRIPS
+INITIALISATION
+  BEGIN
+    h_len := 0;
+    VAR ii IN
+      ii := 1;
+      WHILE ii <= 50
+      DO
+        h_arr(ii) := 1;
+        ii := ii + 1
+      INVARIANT
+        ii : 1..51 &
+        !jj.(jj : 1..(ii-1) => h_arr(jj) = 1)
+      VARIANT
+        51 - ii
+      END
+    END
+  END
+OPERATIONS
+  rr <-- append(tt) =
+  BEGIN
+    IF tt : TRIPS & h_len < max_hist THEN
+      VAR seen, ii IN
+        seen := FALSE;
+        ii := 1;
+        WHILE ii <= h_len
+        DO
+          IF h_arr(ii) = tt THEN
+            seen := TRUE
+          END;
+          ii := ii + 1
+        INVARIANT
+          ii : 1..(h_len+1) &
+          seen : BOOL &
+          (seen = TRUE <=> #jj.(jj : 1..(ii-1) & h_arr(jj) = tt))
+        VARIANT
+          h_len + 1 - ii
+        END;
+        IF seen = FALSE THEN
+          rr := ok;
+          h_arr(h_len + 1) := tt;
+          h_len := h_len + 1
+        ELSE
+          rr := failed
+        END
+      END
+    ELSE
+      rr := failed
+    END
+  END;
+
+  nn <-- h_history_length =
+  BEGIN
+    nn := h_len
+  END;
+
+  tt <-- h_history_at(ii) =
+  BEGIN
+    tt := h_arr(ii)
+  END;
+
+  nn <-- h_history_position(tt) =
+  BEGIN
+    VAR ii, found IN
+      ii := 1;
+      found := FALSE;
+      nn := 1;
+      WHILE ii <= h_len & found = FALSE
+      DO
+        IF h_arr(ii) = tt THEN
+          nn := ii;
+          found := TRUE
+        END;
+        ii := ii + 1
+      INVARIANT
+        ii : 1..(h_len+1) &
+        found : BOOL &
+        nn : 1..max_hist &
+        (found = TRUE => (nn : 1..h_len & h_arr(nn) = tt)) &
+        (found = FALSE => not(#jj.(jj : 1..(ii-1) & h_arr(jj) = tt)))
+      VARIANT
+        h_len + 1 - ii
+      END
+    END
+  END
+END

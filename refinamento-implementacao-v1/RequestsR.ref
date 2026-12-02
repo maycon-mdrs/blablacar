@@ -1,0 +1,153 @@
+REFINEMENT RequestsR
+REFINES
+  Requests
+SEES
+  Blablacar_ctx
+VARIABLES
+  r_flag,
+  r_trip_arr,
+  r_passenger_arr,
+  r_seats_arr,
+  r_status_arr
+INVARIANT
+  r_flag : REQUESTS --> BOOL &
+  r_trip_arr : REQUESTS --> TRIPS &
+  r_passenger_arr : REQUESTS --> USERS &
+  r_seats_arr : REQUESTS --> 1..max_seats &
+  r_status_arr : REQUESTS --> REQ_STATUS &
+  r_set = r_flag~[{TRUE}] &
+  r_trip = (r_set <| r_trip_arr) &
+  r_passenger = (r_set <| r_passenger_arr) &
+  r_seats = (r_set <| r_seats_arr) &
+  r_status = (r_set <| r_status_arr)
+INITIALISATION
+  r_flag := REQUESTS * {FALSE} ||
+  r_trip_arr :: REQUESTS --> TRIPS ||
+  r_passenger_arr :: REQUESTS --> USERS ||
+  r_seats_arr := REQUESTS * {1} ||
+  r_status_arr := REQUESTS * {refused}
+OPERATIONS
+  rr <-- create_request(rq, tt, uu, nn) =
+  BEGIN
+    IF rq : REQUESTS &
+       r_flag(rq) = FALSE &
+       tt : TRIPS &
+       uu : USERS &
+       nn : 1..max_seats
+    THEN
+      rr := ok ||
+      r_flag(rq) := TRUE ||
+      r_trip_arr(rq) := tt ||
+      r_passenger_arr(rq) := uu ||
+      r_seats_arr(rq) := nn ||
+      r_status_arr(rq) := pending
+    ELSE
+      rr := failed
+    END
+  END;
+
+  rr <-- set_accepted(rq) =
+  BEGIN
+    IF rq : REQUESTS & r_flag(rq) = TRUE & r_status_arr(rq) = pending THEN
+      rr := ok ||
+      r_status_arr(rq) := accepted
+    ELSE
+      rr := failed
+    END
+  END;
+
+  rr <-- set_refused(rq) =
+  BEGIN
+    IF rq : REQUESTS & r_flag(rq) = TRUE & r_status_arr(rq) = pending THEN
+      rr := ok ||
+      r_status_arr(rq) := refused
+    ELSE
+      rr := failed
+    END
+  END;
+
+  rr <-- set_cancelled(rq) =
+  BEGIN
+    IF rq : REQUESTS &
+       r_flag(rq) = TRUE &
+       r_status_arr(rq) : {pending, accepted}
+    THEN
+      rr := ok ||
+      r_status_arr(rq) := cancelled_req
+    ELSE
+      rr := failed
+    END
+  END;
+
+  rr <-- refuse_pending_of_trip(tt) =
+  BEGIN
+    rr := ok ||
+    r_status_arr := r_status_arr <+
+      ((r_flag~[{TRUE}] /\ r_trip_arr~[{tt}] /\ r_status_arr~[{pending}]) * {refused})
+  END;
+
+  rr <-- cancel_active_of_trip(tt) =
+  BEGIN
+    rr := ok ||
+    r_status_arr := r_status_arr <+
+      ((r_flag~[{TRUE}] /\ r_trip_arr~[{tt}] /\ r_status_arr~[{pending, accepted}]) * {cancelled_req})
+  END;
+
+  st <-- r_get_req_status(rq) =
+  BEGIN
+    st := r_status_arr(rq)
+  END;
+
+  nn <-- r_get_req_seats(rq) =
+  BEGIN
+    nn := r_seats_arr(rq)
+  END;
+
+  tt <-- get_req_trip(rq) =
+  BEGIN
+    tt := r_trip_arr(rq)
+  END;
+
+  uu <-- get_req_passenger(rq) =
+  BEGIN
+    uu := r_passenger_arr(rq)
+  END;
+
+  bb <-- request_exists(rq) =
+  BEGIN
+    bb := r_flag(rq)
+  END;
+
+  bb <-- has_active_on(tt, uu) =
+  BEGIN
+    IF #rq.(rq : REQUESTS &
+            r_flag(rq) = TRUE &
+            r_trip_arr(rq) = tt &
+            r_passenger_arr(rq) = uu &
+            r_status_arr(rq) : {pending, accepted})
+    THEN
+      bb := TRUE
+    ELSE
+      bb := FALSE
+    END
+  END;
+
+  bb <-- r_is_accepted_on(tt, uu) =
+  BEGIN
+    IF #rq.(rq : REQUESTS &
+            r_flag(rq) = TRUE &
+            r_trip_arr(rq) = tt &
+            r_passenger_arr(rq) = uu &
+            r_status_arr(rq) = accepted)
+    THEN
+      bb := TRUE
+    ELSE
+      bb := FALSE
+    END
+  END;
+
+  rq <-- min_fitting_pending =
+  BEGIN
+    rq := min(r_flag~[{TRUE}] /\ r_status_arr~[{pending}])
+  END
+END
