@@ -18,5 +18,7 @@ A raiz do repositório permanece a especificação abstrata da entrega 1. Trabal
 | [`docs/plano-refinamento-implementacao.md`](docs/plano-refinamento-implementacao.md) | Árvore de artefatos e partição Users/Trips/Requests/History |
 | [`docs/decisoes/02-refinamento-estruturado.md`](docs/decisoes/02-refinamento-estruturado.md) | Decisão arquitetural da v2 (sem `*R` nos componentes) |
 | [`docs/atelier-b.md`](docs/atelier-b.md) | Notas de uso do Atelier-B |
+| [`docs/testes-e-validacao.md`](docs/testes-e-validacao.md) | Roteiro ProB/Atelier-B, C gerado e UI (caderno de resultados) |
+| [`c/README.md`](c/README.md) | Compilar Main/CLI, stub vs Translate, UI burra + `*_exists` |
 
 Comparação com [`../refinamento-implementacao-v1`](../refinamento-implementacao-v1): a v1 tinha `UsersR`/`TripsR`/`RequestsR`/`HistoryR`; a v2 mantém History, mas sem os `*R` dos componentes.

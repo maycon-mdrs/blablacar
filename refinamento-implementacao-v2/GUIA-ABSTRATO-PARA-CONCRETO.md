@@ -342,7 +342,7 @@ rr <-- register(uu) =
 Assim a interface C (“burra”) pode chamar sempre e ler o status.
 
 ### Pegadinha
-Na `_i`, chamar operação importada **fora** da pré-condição dela gera PO falsa (“operação chamada ilegalmente”). Por isso `Blablacar_i` consulta `user_exists` / `trip_exists` antes de mutar.
+Na `_i`, chamar operação importada **fora** da pré-condição dela gera PO falsa (“operação chamada ilegalmente”). Por isso `Blablacar_i` consulta `u_user_exists` / `t_trip_exists` (e análogos) antes de mutar. A fachada também expõe `user_exists` / `trip_exists` / `request_exists` para a UI enumerar o carrier concreto.
 
 ---
 

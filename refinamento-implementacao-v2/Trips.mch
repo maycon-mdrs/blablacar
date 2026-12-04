@@ -171,7 +171,7 @@ OPERATIONS
       nn := t_occupation(tt)
     END;
 
-  bb <-- trip_exists(tt) =
+  bb <-- t_trip_exists(tt) =
     PRE
       tt : TRIPS
     THEN

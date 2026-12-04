@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlaBlaCar — demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=5" />
+</head>
+<body>
+  <div id="product-shell" class="product-shell">
+    <aside class="product-sidebar">
+      <div class="product-brand">
+        <span class="product-logo">b</span>
+        <div>
+          <strong>blablacar</strong>
+          <small>ambiente de demonstração</small>
+        </div>
+      </div>
+
+      <nav class="product-nav" aria-label="Navegação principal">
+        <button type="button" class="product-nav-item active" data-product-page="home"><span>⌂</span> Visão geral</button>
+        <button type="button" class="product-nav-item" data-product-page="users"><span>♙</span> Usuários <b id="nav-users-count">0</b></button>
+        <button type="button" class="product-nav-item" data-product-page="trips"><span>↗</span> Viagens <b id="nav-trips-count">0</b></button>
+        <button type="button" class="product-nav-item" data-product-page="requests"><span>◇</span> Pedidos <b id="nav-requests-count">0</b></button>
+        <button type="button" class="product-nav-item" data-product-page="history"><span>◷</span> Histórico</button>
+      </nav>
+
+      <div class="product-sidebar-bottom">
+        <button type="button" class="demo-link" id="product-open-log"><span>⌁</span> Atividade técnica</button>
+        <button type="button" class="demo-link" id="product-reset"><span>↻</span> Reiniciar demonstração</button>
+        <div class="perspective-card">
+          <span class="eyebrow">Perspectiva atual</span>
+          <div class="perspective-row">
+            <span class="avatar avatar-small" id="product-me-avatar">1</span>
+            <div>
+              <strong id="product-me-name">Usuário 1</strong>
+              <small>sessão local · <code>uu=1</code></small>
+            </div>
+            <button type="button" class="icon-button" id="product-change-me" title="Trocar usuário">↕</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="product-main">
+      <header class="product-header">
+        <div>
+          <span class="eyebrow" id="product-breadcrumb">VISÃO GERAL</span>
+          <h1 id="product-page-title">Sua rede de caronas</h1>
+          <p id="product-page-subtitle">Uma visão simples do que está acontecendo entre usuários, viagens e pedidos.</p>
+        </div>
+        <div class="product-header-actions">
+          <button type="button" class="soft-button" id="product-refresh">Atualizar</button>
+          <button type="button" class="primary-button" id="product-page-action">Criar viagem <span>＋</span></button>
+        </div>
+      </header>
+
+      <div id="product-toast" class="product-toast" hidden></div>
+
+      <section class="product-view active" data-product-view="home">
+        <div class="welcome-card">
+          <div>
+            <span class="eyebrow light">PAINEL DE DEMONSTRAÇÃO</span>
+            <h2>As viagens começam aqui.</h2>
+            <p>Crie alguns usuários, publique uma viagem e acompanhe os pedidos como num app de caronas.</p>
+            <div class="welcome-actions">
+              <button type="button" class="light-button" data-open-modal="user">Criar usuário</button>
+              <button type="button" class="light-button outline-light" data-open-modal="trip">Publicar viagem</button>
+            </div>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <span class="road-line"></span>
+            <span class="car-shape">↗</span>
+            <span class="pin-shape">●</span>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card"><span class="metric-icon green">♙</span><div><span>Usuários</span><strong id="metric-users">0</strong><small>na fachada</small></div></article>
+          <article class="metric-card"><span class="metric-icon blue">↗</span><div><span>Viagens abertas</span><strong id="metric-trips">0</strong><small>disponíveis agora</small></div></article>
+          <article class="metric-card"><span class="metric-icon orange">◇</span><div><span>Pedidos pendentes</span><strong id="metric-requests">0</strong><small>aguardando resposta</small></div></article>
+          <article class="metric-card"><span class="metric-icon purple">◷</span><div><span>Concluídas</span><strong id="metric-history">0</strong><small>no histórico</small></div></article>
+        </div>
+      </section>
+
+      <section class="product-view" data-product-view="users">
+        <div id="users-grid" class="user-grid"></div>
+      </section>
+
+      <section class="product-view" data-product-view="trips">
+        <div class="filter-row"><button type="button" class="filter-button active" data-trip-filter="all">Todas</button><button type="button" class="filter-button" data-trip-filter="open">Abertas</button><button type="button" class="filter-button" data-trip-filter="ongoing">Em andamento</button><button type="button" class="filter-button" data-trip-filter="finished">Concluídas</button></div>
+        <div id="trips-grid" class="trip-grid"></div>
+      </section>
+
+      <section class="product-view" data-product-view="requests">
+        <div id="requests-grid" class="request-grid"></div>
+      </section>
+
+      <section class="product-view" data-product-view="history">
+        <div id="history-grid" class="history-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="product-modal" class="product-modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" data-close-modal aria-label="Fechar">×</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="product-activity-modal" class="product-modal" hidden>
+    <div class="modal-backdrop" data-close-activity></div>
+    <div class="modal-card activity-modal" role="dialog" aria-modal="true">
+      <button type="button" class="modal-close" data-close-activity aria-label="Fechar">×</button>
+      <span class="eyebrow">BASTIDORES DA DEMONSTRAÇÃO</span>
+      <h2>Atividade técnica</h2>
+      <p class="modal-subtitle">Aqui ficam as chamadas que a interface envia para a fachada.</p>
+      <div id="product-activity" class="activity-list"></div>
+      <button type="button" class="soft-button" id="product-clear-activity">Limpar atividade</button>
+    </div>
+  </div>
+
+  <script src="/product.js?v=16"></script>
+</body>
+</html>

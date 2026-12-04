@@ -157,7 +157,7 @@ OPERATIONS
     uu := r_passenger_arr(rq)
   END;
 
-  bb <-- request_exists(rq) =
+  bb <-- r_request_exists(rq) =
   BEGIN
     bb := r_flag(rq)
   END;

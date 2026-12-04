@@ -54,7 +54,7 @@ OPERATIONS
       nn := u_score(uu)
     END;
 
-  bb <-- user_exists(uu) =
+  bb <-- u_user_exists(uu) =
     PRE
       uu : USERS
     THEN

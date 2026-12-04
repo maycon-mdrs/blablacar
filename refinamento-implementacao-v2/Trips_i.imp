@@ -193,7 +193,7 @@ OPERATIONS
     nn := t_occupation_arr(tt)
   END;
 
-  bb <-- trip_exists(tt) =
+  bb <-- t_trip_exists(tt) =
   BEGIN
     bb := t_flag(tt)
   END

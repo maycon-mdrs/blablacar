@@ -113,7 +113,7 @@ OPERATIONS
       uu := r_passenger(rq)
     END;
 
-  bb <-- request_exists(rq) =
+  bb <-- r_request_exists(rq) =
     PRE
       rq : REQUESTS
     THEN

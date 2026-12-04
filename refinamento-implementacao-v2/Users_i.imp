@@ -78,7 +78,7 @@ OPERATIONS
     nn := u_score_arr(uu)
   END;
 
-  bb <-- user_exists(uu) =
+  bb <-- u_user_exists(uu) =
   BEGIN
     bb := u_flag(uu)
   END

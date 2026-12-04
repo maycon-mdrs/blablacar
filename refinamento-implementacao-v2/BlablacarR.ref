@@ -288,6 +288,33 @@ OPERATIONS
     nn := seats(tt) - occupation(tt)
   END;
 
+  bb <-- user_exists(uu) =
+  BEGIN
+    IF uu : users THEN
+      bb := TRUE
+    ELSE
+      bb := FALSE
+    END
+  END;
+
+  bb <-- trip_exists(tt) =
+  BEGIN
+    IF tt : trips THEN
+      bb := TRUE
+    ELSE
+      bb := FALSE
+    END
+  END;
+
+  bb <-- request_exists(rq) =
+  BEGIN
+    IF rq : requests THEN
+      bb := TRUE
+    ELSE
+      bb := FALSE
+    END
+  END;
+
   bb <-- is_verified(uu) =
   BEGIN
     bb := verified(uu)

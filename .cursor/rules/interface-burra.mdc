@@ -1,0 +1,28 @@
+---
+description: Interface burra acoplada ao código B — sem lógica de verificação na UI
+alwaysApply: true
+---
+
+# Interface burra (Descrição do Projeto)
+
+A interface (gráfica ou prompt) acoplada ao código gerado deve ser **burra**:
+
+- **Não** implementa lógica de verificação / validação de pré-condições.
+- **Apenas** chama as operações da máquina (fachada `Blablacar`) e mostra o resultado (`ok` / `failed` ou valores de query).
+- Espelho de sessão (ids conhecidos), labels e toasts são OK; **bloquear ou decidir** com base em regras de negócio na UI **não** é OK.
+- **Não** esconder/mostrar botões conforme motorista/passageiro/status (“só se for motorista”). Mostre as ações; a máquina devolve `failed` quando a chamada for inválida.
+
+## Onde fica a validade das chamadas
+
+Todas as operações chamadas pela interface adotam **uma** das abordagens de sala:
+
+1. **Programação defensiva (v2):** mutações totais com `REPORT = {ok, failed}` — a UI chama sempre e lê o status.
+2. **Operações de verificação de pré-condições:** ops `can_*` / checagens explícitas na máquina, depois a mutação — ainda assim a UI só dispara chamadas, sem reimplementar a guarda.
+
+Nesta entrega (refinamento-implementacao-v2) o padrão escolhido é **(1) defensiva** nas mutações da fachada.
+
+## Ao alterar UI / Main / bridge
+
+- `Main.c`, `c/ui/*`, bridge HTTP: só traduzem input → chamada → exibem saída.
+- Não acrescentar `if` de domínio (usuário verificado, origem ≠ destino, vagas, MAX_U, etc.) que evitem chamar a máquina.
+- Se a chamada for inválida, a **máquina** devolve `failed` (ou a query/consulta correspondente); a UI só comunica isso.

@@ -1,0 +1,12 @@
+blablacar_cli.exe
+blablacar_cli
+*.o
+*.obj
+*.exe
+__pycache__/
+*.pyc
+!generated/stub/**
+generated/*
+!generated/README.md
+!generated/stub/
+!generated/stub/**

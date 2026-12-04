@@ -46,7 +46,7 @@ OPERATIONS
   rr <-- create_trip(tt, dd, oo, dest, nn, pp) =
   BEGIN
     VAR ex, ver IN
-      ex <-- user_exists(dd);
+      ex <-- u_user_exists(dd);
       IF ex = TRUE THEN
         ver <-- u_is_verified(dd);
         IF ver = TRUE & oo /= dest THEN
@@ -63,9 +63,9 @@ OPERATIONS
   rr <-- request_ride(rq, tt, uu, nn) =
   BEGIN
     VAR uex, tex, ver, sc, st, drv, nseats, occ, act, rex IN
-      uex <-- user_exists(uu);
-      tex <-- trip_exists(tt);
-      rex <-- request_exists(rq);
+      uex <-- u_user_exists(uu);
+      tex <-- t_trip_exists(tt);
+      rex <-- r_request_exists(rq);
       IF uex = TRUE & tex = TRUE & rex = FALSE THEN
         ver <-- u_is_verified(uu);
         sc <-- u_user_score(uu);
@@ -96,7 +96,7 @@ OPERATIONS
   rr <-- accept_request(rq, uu) =
   BEGIN
     VAR rex, st, tt, tstat, nseats, occ, rseats, drv, r1 IN
-      rex <-- request_exists(rq);
+      rex <-- r_request_exists(rq);
       IF rex = TRUE THEN
         st <-- r_get_req_status(rq);
         IF st = pending THEN
@@ -132,7 +132,7 @@ OPERATIONS
   rr <-- refuse_request(rq, uu) =
   BEGIN
     VAR rex, st, tt, drv IN
-      rex <-- request_exists(rq);
+      rex <-- r_request_exists(rq);
       IF rex = TRUE THEN
         st <-- r_get_req_status(rq);
         tt <-- get_req_trip(rq);
@@ -156,7 +156,7 @@ OPERATIONS
       rq := 1;
       WHILE ii <= 100 & found = FALSE
       DO
-        rex <-- request_exists(ii);
+        rex <-- r_request_exists(ii);
         IF rex = TRUE THEN
           st <-- r_get_req_status(ii);
           IF st = pending THEN
@@ -201,7 +201,7 @@ OPERATIONS
   rr <-- cancel_request(rq, uu) =
   BEGIN
     VAR rex, st, tt, tstat, pass, rseats, r1 IN
-      rex <-- request_exists(rq);
+      rex <-- r_request_exists(rq);
       IF rex = TRUE THEN
         st <-- r_get_req_status(rq);
         tt <-- get_req_trip(rq);
@@ -234,7 +234,7 @@ OPERATIONS
   rr <-- cancel_trip(tt, uu) =
   BEGIN
     VAR tex, tstat, drv, r1 IN
-      tex <-- trip_exists(tt);
+      tex <-- t_trip_exists(tt);
       IF tex = TRUE THEN
         drv <-- t_get_driver(tt);
         tstat <-- t_get_trip_status(tt);
@@ -253,7 +253,7 @@ OPERATIONS
   rr <-- start_trip(tt, uu) =
   BEGIN
     VAR tex, tstat, occ, drv, r1 IN
-      tex <-- trip_exists(tt);
+      tex <-- t_trip_exists(tt);
       IF tex = TRUE THEN
         drv <-- t_get_driver(tt);
         tstat <-- t_get_trip_status(tt);
@@ -273,7 +273,7 @@ OPERATIONS
   rr <-- finish_trip(tt, uu) =
   BEGIN
     VAR tex, tstat, drv, r1 IN
-      tex <-- trip_exists(tt);
+      tex <-- t_trip_exists(tt);
       IF tex = TRUE THEN
         drv <-- t_get_driver(tt);
         tstat <-- t_get_trip_status(tt);
@@ -296,6 +296,21 @@ OPERATIONS
   nn <-- remaining_seats(tt) =
   BEGIN
     nn <-- t_remaining_seats(tt)
+  END;
+
+  bb <-- user_exists(uu) =
+  BEGIN
+    bb <-- u_user_exists(uu)
+  END;
+
+  bb <-- trip_exists(tt) =
+  BEGIN
+    bb <-- t_trip_exists(tt)
+  END;
+
+  bb <-- request_exists(rq) =
+  BEGIN
+    bb <-- r_request_exists(rq)
   END;
 
   bb <-- is_verified(uu) =

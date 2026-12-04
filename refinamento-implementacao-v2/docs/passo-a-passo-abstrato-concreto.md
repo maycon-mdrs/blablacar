@@ -257,7 +257,7 @@ END
 | `PRE uu : users THEN bb := verified(uu) END` | `BEGIN bb := verified(uu) END` |
 | … (todas as queries listadas no passo 0) | mesmo padrão |
 
-**Por quê:** na geração B→C, `PRE` não vira assert automático. A v2 trata validação na orquestração defensiva (`Blablacar_i` consulta `user_exists` / `trip_exists` antes de mutar). No `.ref` intermediário as queries ficam “diretas”, alinhadas ao que a implementação vai poder expressar.
+**Por quê:** na geração B→C, `PRE` não vira assert automático. A v2 trata validação na orquestração defensiva (`Blablacar_i` consulta `u_user_exists` / `t_trip_exists` / `r_request_exists` nos módulos antes de mutar). A fachada também exporta `user_exists` / `trip_exists` / `request_exists` (para a UI burra descobrir ids no carrier `1..MAX`). No `.ref` intermediário as queries ficam “diretas”, alinhadas ao que a implementação vai poder expressar.
 
 **Atenção:** isso **não** significa que chamar `remaining_seats` com viagem inexistente virou comportamento definido e desejável na especificação original — a abstrata ainda tem o `PRE`. O refinamento assume o mesmo universo de uso; a prova liga os dois.
 
@@ -328,14 +328,14 @@ Sem variáveis concretas novas no topo: só delegação + checagens.
 **`_i`** — não lê as variáveis importadas direto na guarda; **chama queries** e depois a mutação:
 
 ```text
-uex ← user_exists(uu)
-tex ← trip_exists(tt)
-rex ← request_exists(rq)
+uex ← u_user_exists(uu)
+tex ← t_trip_exists(tt)
+rex ← r_request_exists(rq)
 … ver, score, status, driver, seats, occupation, has_active_on …
 IF tudo ok THEN rr ← create_request(rq, tt, uu, nn) ELSE rr := failed
 ```
 
-**Por quê:** operação importada só pode ser chamada dentro da pré-condição dela. Consultar antes evita PO “chamada ilegal”.
+**Por quê:** operação importada só pode ser chamada dentro da pré-condição dela. Consultar antes evita PO “chamada ilegal”. (Na fachada abstrata os nomes públicos são `user_exists` / `trip_exists` / `request_exists`; nos módulos ficam prefixados `u_` / `t_` / `r_` para não colidir no `IMPORTS`.)
 
 ### 3.3 `auto_accept_fitting` nas três camadas
 
@@ -350,7 +350,7 @@ O loop **implementa** `min`: varre ids em ordem crescente e pega o primeiro eleg
 ```text
 ii := 1; found := FALSE
 WHILE ii ≤ 100 ∧ found = FALSE DO
-  se request_exists(ii) e elegível então rq := ii; found := TRUE
+  se r_request_exists(ii) e elegível então rq := ii; found := TRUE
   ii := ii + 1
 END
 IF found THEN aceitar rq … ELSE failed
