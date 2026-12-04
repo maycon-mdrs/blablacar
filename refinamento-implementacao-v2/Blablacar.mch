@@ -238,8 +238,12 @@ OPERATIONS
       rr := failed
     END;
 
-  rr <-- cancel_trip(tt) =
-    IF tt : trips & trip_status(tt) : {open, full} THEN
+  rr <-- cancel_trip(tt, uu) =
+    IF tt : trips &
+       uu : users &
+       uu = driver(tt) &
+       trip_status(tt) : {open, full}
+    THEN
       LET active BE
         active = req_trip~[{tt}] /\ req_status~[{pending, accepted}]
       IN

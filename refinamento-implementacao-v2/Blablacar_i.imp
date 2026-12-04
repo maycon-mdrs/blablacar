@@ -214,13 +214,14 @@ OPERATIONS
     END
   END;
 
-  rr <-- cancel_trip(tt) =
+  rr <-- cancel_trip(tt, uu) =
   BEGIN
-    VAR tex, tstat, r1 IN
+    VAR tex, tstat, drv, r1 IN
       tex <-- trip_exists(tt);
       IF tex = TRUE THEN
+        drv <-- t_get_driver(tt);
         tstat <-- t_get_trip_status(tt);
-        IF tstat = open or tstat = full THEN
+        IF uu = drv & (tstat = open or tstat = full) THEN
           r1 <-- cancel_active_of_trip(tt);
           rr <-- clear_occupation(tt)
         ELSE
