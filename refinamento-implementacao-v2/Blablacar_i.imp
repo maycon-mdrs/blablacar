@@ -198,15 +198,17 @@ OPERATIONS
     END
   END;
 
-  rr <-- cancel_request(rq) =
+  rr <-- cancel_request(rq, uu) =
   BEGIN
-    VAR rex, st, tt, tstat, rseats, r1 IN
+    VAR rex, st, tt, tstat, pass, rseats, r1 IN
       rex <-- request_exists(rq);
       IF rex = TRUE THEN
         st <-- r_get_req_status(rq);
         tt <-- get_req_trip(rq);
+        pass <-- get_req_passenger(rq);
         tstat <-- t_get_trip_status(tt);
-        IF (st = pending or st = accepted) &
+        IF uu = pass &
+           (st = pending or st = accepted) &
            (tstat = open or tstat = full)
         THEN
           IF st = accepted THEN

@@ -222,8 +222,10 @@ OPERATIONS
       rr := failed
     END;
 
-  rr <-- cancel_request(rq) =
+  rr <-- cancel_request(rq, uu) =
     IF rq : requests &
+       uu : users &
+       uu = req_passenger(rq) &
        req_status(rq) : {pending, accepted} &
        trip_status(req_trip(rq)) : {open, full}
     THEN
