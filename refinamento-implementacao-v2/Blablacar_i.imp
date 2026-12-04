@@ -233,14 +233,15 @@ OPERATIONS
     END
   END;
 
-  rr <-- start_trip(tt) =
+  rr <-- start_trip(tt, uu) =
   BEGIN
-    VAR tex, tstat, occ, r1 IN
+    VAR tex, tstat, occ, drv, r1 IN
       tex <-- trip_exists(tt);
       IF tex = TRUE THEN
+        drv <-- t_get_driver(tt);
         tstat <-- t_get_trip_status(tt);
         occ <-- t_get_occupation(tt);
-        IF (tstat = open or tstat = full) & occ >= 1 THEN
+        IF uu = drv & (tstat = open or tstat = full) & occ >= 1 THEN
           r1 <-- refuse_pending_of_trip(tt);
           rr <-- set_ongoing(tt)
         ELSE
@@ -252,13 +253,14 @@ OPERATIONS
     END
   END;
 
-  rr <-- finish_trip(tt) =
+  rr <-- finish_trip(tt, uu) =
   BEGIN
-    VAR tex, tstat, r1 IN
+    VAR tex, tstat, drv, r1 IN
       tex <-- trip_exists(tt);
       IF tex = TRUE THEN
+        drv <-- t_get_driver(tt);
         tstat <-- t_get_trip_status(tt);
-        IF tstat = ongoing THEN
+        IF uu = drv & tstat = ongoing THEN
           r1 <-- set_finished(tt);
           IF r1 = ok THEN
             rr <-- append(tt)

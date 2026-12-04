@@ -256,8 +256,10 @@ OPERATIONS
       rr := failed
     END;
 
-  rr <-- start_trip(tt) =
+  rr <-- start_trip(tt, uu) =
     IF tt : trips &
+       uu : users &
+       uu = driver(tt) &
        trip_status(tt) : {open, full} &
        occupation(tt) >= 1
     THEN
@@ -272,8 +274,10 @@ OPERATIONS
       rr := failed
     END;
 
-  rr <-- finish_trip(tt) =
+  rr <-- finish_trip(tt, uu) =
     IF tt : trips &
+       uu : users &
+       uu = driver(tt) &
        trip_status(tt) = ongoing &
        history_len < max_hist
     THEN
