@@ -2,44 +2,44 @@ MACHINE History
 SEES
   Blablacar_ctx
 VARIABLES
-  h_len,
-  h_seq
+  h_history_len,
+  h_hist
 INVARIANT
-  h_len : 0..max_hist &
-  h_seq : 1..h_len >-> TRIPS
+  h_history_len : 0..max_hist &
+  h_hist : 1..h_history_len >-> TRIPS
 INITIALISATION
-  h_len := 0 ||
-  h_seq := {}
+  h_history_len := 0 ||
+  h_hist := {}
 OPERATIONS
   rr <-- append(tt) =
     IF tt : TRIPS &
-       h_len < max_hist &
-       tt /: ran(h_seq)
+       h_history_len < max_hist &
+       tt /: ran(h_hist)
     THEN
       rr := ok ||
-      h_len := h_len + 1 ||
-      h_seq := h_seq <+ {(h_len + 1) |-> tt}
+      h_history_len := h_history_len + 1 ||
+      h_hist := h_hist <+ {(h_history_len + 1) |-> tt}
     ELSE
       rr := failed
     END;
 
   nn <-- h_history_length =
     BEGIN
-      nn := h_len
+      nn := h_history_len
     END;
 
   tt <-- h_history_at(ii) =
     PRE
-      ii : 1..h_len
+      ii : 1..h_history_len
     THEN
-      tt := h_seq(ii)
+      tt := h_hist(ii)
     END;
 
   nn <-- h_history_position(tt) =
     PRE
       tt : TRIPS &
-      tt : ran(h_seq)
+      tt : ran(h_hist)
     THEN
-      nn := h_seq~(tt)
+      nn := h_hist~(tt)
     END
 END

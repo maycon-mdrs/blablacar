@@ -21,14 +21,14 @@ INVARIANT
   t_price_arr : TRIPS --> NAT &
   t_status_arr : TRIPS --> TRIP_STATUS &
   t_occupation_arr : TRIPS --> 0..max_seats &
-  t_set = t_flag~[{TRUE}] &
-  t_driver = (t_set <| t_driver_arr) &
-  t_origin = (t_set <| t_origin_arr) &
-  t_destination = (t_set <| t_destination_arr) &
-  t_seats = (t_set <| t_seats_arr) &
-  t_price = (t_set <| t_price_arr) &
-  t_status = (t_set <| t_status_arr) &
-  t_occupation = (t_set <| t_occupation_arr)
+  t_trips = t_flag~[{TRUE}] &
+  t_driver = (t_trips <| t_driver_arr) &
+  t_origin = (t_trips <| t_origin_arr) &
+  t_destination = (t_trips <| t_destination_arr) &
+  t_seats = (t_trips <| t_seats_arr) &
+  t_price = (t_trips <| t_price_arr) &
+  t_trip_status = (t_trips <| t_status_arr) &
+  t_occupation = (t_trips <| t_occupation_arr)
 INITIALISATION
   BEGIN
     VAR ii IN

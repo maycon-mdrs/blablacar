@@ -4,16 +4,16 @@ REFINES
 SEES
   Blablacar_ctx
 CONCRETE_VARIABLES
-  h_len,
+  h_history_len,
   h_arr
 INVARIANT
-  h_len : 0..max_hist &
+  h_history_len : 0..max_hist &
   h_arr : 1..max_hist --> TRIPS &
-  h_seq = (1..h_len) <| h_arr &
-  (1..h_len) <| h_arr : 1..h_len >-> TRIPS
+  h_hist = (1..h_history_len) <| h_arr &
+  (1..h_history_len) <| h_arr : 1..h_history_len >-> TRIPS
 INITIALISATION
   BEGIN
-    h_len := 0;
+    h_history_len := 0;
     VAR ii IN
       ii := 1;
       WHILE ii <= 50
@@ -31,26 +31,26 @@ INITIALISATION
 OPERATIONS
   rr <-- append(tt) =
   BEGIN
-    IF tt : TRIPS & h_len < max_hist THEN
+    IF tt : TRIPS & h_history_len < max_hist THEN
       VAR seen, ii IN
         seen := FALSE;
         ii := 1;
-        WHILE ii <= h_len
+        WHILE ii <= h_history_len
         DO
           IF h_arr(ii) = tt THEN
             seen := TRUE
           END;
           ii := ii + 1
         INVARIANT
-          ii : 1..(h_len+1) &
+          ii : 1..(h_history_len+1) &
           seen : BOOL
         VARIANT
-          h_len + 1 - ii
+          h_history_len + 1 - ii
         END;
         IF seen = FALSE THEN
           rr := ok;
-          h_arr(h_len + 1) := tt;
-          h_len := h_len + 1
+          h_arr(h_history_len + 1) := tt;
+          h_history_len := h_history_len + 1
         ELSE
           rr := failed
         END
@@ -62,7 +62,7 @@ OPERATIONS
 
   nn <-- h_history_length =
   BEGIN
-    nn := h_len
+    nn := h_history_len
   END;
 
   tt <-- h_history_at(ii) =
@@ -76,7 +76,7 @@ OPERATIONS
       ii := 1;
       found := FALSE;
       nn := 1;
-      WHILE ii <= h_len & found = FALSE
+      WHILE ii <= h_history_len & found = FALSE
       DO
         IF h_arr(ii) = tt THEN
           nn := ii;
@@ -84,11 +84,11 @@ OPERATIONS
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..(h_len+1) &
+        ii : 1..(h_history_len+1) &
         found : BOOL &
         nn : 1..max_hist
       VARIANT
-        h_len + 1 - ii
+        h_history_len + 1 - ii
       END
     END
   END

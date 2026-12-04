@@ -1,5 +1,8 @@
 # Plano v2 — refinamento + implementação
 
+Narrativa do *porquê* de cada transformação: [`passo-a-passo-abstrato-concreto.md`](passo-a-passo-abstrato-concreto.md)  
+(ordem lógica vs ordem de prova, FAQ defensiva / nomes `u_users`, papel do `Blablacar_i`).
+
 ## Árvore
 
 ```mermaid
@@ -47,5 +50,5 @@ flowchart TB
 - **Users:** cadastro, verified, score
 - **Trips:** viagem, occupation, status
 - **Requests:** pedidos e status
-- **History:** `h_len` / `h_seq`
+- **History:** `h_history_len` / `h_hist`
 - **Blablacar:** regras cruzadas; `_i` orquestra

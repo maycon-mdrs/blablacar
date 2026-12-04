@@ -22,6 +22,8 @@ Sem `*R` nos componentes (`UsersR`, etc.).
 5. `History` → `History_i`
 6. `Blablacar` → `BlablacarR` → `Blablacar_i`
 
+Explicação didática (o `.ref` não é “cortado” em módulos; o `_i` importa as abstratas): seção **Ordem: o que vem antes do quê** em [`passo-a-passo-abstrato-concreto.md`](passo-a-passo-abstrato-concreto.md).
+
 ## Tradução
 
 Após traduzir, use [`../c/Main.c`](../c/Main.c). Carriers finitos em `VALUES` limitam a demo.

@@ -11,9 +11,9 @@ INVARIANT
   u_flag : USERS --> BOOL &
   u_verified_arr : USERS --> BOOL &
   u_score_arr : USERS --> 0..5 &
-  u_set = u_flag~[{TRUE}] &
-  u_verified = (u_set <| u_verified_arr) &
-  u_score = (u_set <| u_score_arr)
+  u_users = u_flag~[{TRUE}] &
+  u_verified = (u_users <| u_verified_arr) &
+  u_score = (u_users <| u_score_arr)
 INITIALISATION
   BEGIN
     VAR ii IN

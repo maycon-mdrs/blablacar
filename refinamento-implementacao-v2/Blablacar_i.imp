@@ -9,24 +9,24 @@ IMPORTS
   Requests,
   History
 INVARIANT
-  users = u_set &
+  users = u_users &
   verified = u_verified &
   score = u_score &
-  trips = t_set &
+  trips = t_trips &
   driver = t_driver &
   origin = t_origin &
   destination = t_destination &
   seats = t_seats &
   price = t_price &
-  trip_status = t_status &
+  trip_status = t_trip_status &
   occupation = t_occupation &
-  requests = r_set &
+  requests = r_requests &
   req_trip = r_trip &
   req_passenger = r_passenger &
   req_seats = r_seats &
   req_status = r_status &
-  history_len = h_len &
-  hist = h_seq
+  history_len = h_history_len &
+  hist = h_hist
 OPERATIONS
   rr <-- register(uu) =
   BEGIN

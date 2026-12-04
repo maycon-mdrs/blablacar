@@ -2,19 +2,19 @@ MACHINE Requests
 SEES
   Blablacar_ctx
 VARIABLES
-  r_set,
+  r_requests,
   r_trip,
   r_passenger,
   r_seats,
   r_status
 INVARIANT
-  r_set <: REQUESTS &
-  r_trip : r_set --> TRIPS &
-  r_passenger : r_set --> USERS &
-  r_seats : r_set --> 1..max_seats &
-  r_status : r_set --> REQ_STATUS
+  r_requests <: REQUESTS &
+  r_trip : r_requests --> TRIPS &
+  r_passenger : r_requests --> USERS &
+  r_seats : r_requests --> 1..max_seats &
+  r_status : r_requests --> REQ_STATUS
 INITIALISATION
-  r_set := {} ||
+  r_requests := {} ||
   r_trip := {} ||
   r_passenger := {} ||
   r_seats := {} ||
@@ -22,13 +22,13 @@ INITIALISATION
 OPERATIONS
   rr <-- create_request(rq, tt, uu, nn) =
     IF rq : REQUESTS &
-       rq /: r_set &
+       rq /: r_requests &
        tt : TRIPS &
        uu : USERS &
        nn : 1..max_seats
     THEN
       rr := ok ||
-      r_set := r_set \/ {rq} ||
+      r_requests := r_requests \/ {rq} ||
       r_trip := r_trip <+ {rq |-> tt} ||
       r_passenger := r_passenger <+ {rq |-> uu} ||
       r_seats := r_seats <+ {rq |-> nn} ||
@@ -38,7 +38,7 @@ OPERATIONS
     END;
 
   rr <-- set_accepted(rq) =
-    IF rq : r_set & r_status(rq) = pending THEN
+    IF rq : r_requests & r_status(rq) = pending THEN
       rr := ok ||
       r_status := r_status <+ {rq |-> accepted}
     ELSE
@@ -46,7 +46,7 @@ OPERATIONS
     END;
 
   rr <-- set_refused(rq) =
-    IF rq : r_set & r_status(rq) = pending THEN
+    IF rq : r_requests & r_status(rq) = pending THEN
       rr := ok ||
       r_status := r_status <+ {rq |-> refused}
     ELSE
@@ -54,7 +54,7 @@ OPERATIONS
     END;
 
   rr <-- set_cancelled(rq) =
-    IF rq : r_set & r_status(rq) : {pending, accepted} THEN
+    IF rq : r_requests & r_status(rq) : {pending, accepted} THEN
       rr := ok ||
       r_status := r_status <+ {rq |-> cancelled_req}
     ELSE
@@ -87,28 +87,28 @@ OPERATIONS
 
   st <-- r_get_req_status(rq) =
     PRE
-      rq : r_set
+      rq : r_requests
     THEN
       st := r_status(rq)
     END;
 
   nn <-- r_get_req_seats(rq) =
     PRE
-      rq : r_set
+      rq : r_requests
     THEN
       nn := r_seats(rq)
     END;
 
   tt <-- get_req_trip(rq) =
     PRE
-      rq : r_set
+      rq : r_requests
     THEN
       tt := r_trip(rq)
     END;
 
   uu <-- get_req_passenger(rq) =
     PRE
-      rq : r_set
+      rq : r_requests
     THEN
       uu := r_passenger(rq)
     END;
@@ -117,7 +117,7 @@ OPERATIONS
     PRE
       rq : REQUESTS
     THEN
-      IF rq : r_set THEN
+      IF rq : r_requests THEN
         bb := TRUE
       ELSE
         bb := FALSE
@@ -129,7 +129,7 @@ OPERATIONS
       tt : TRIPS &
       uu : USERS
     THEN
-      IF #rq.(rq : r_set &
+      IF #rq.(rq : r_requests &
               r_trip(rq) = tt &
               r_passenger(rq) = uu &
               r_status(rq) : {pending, accepted})
@@ -145,7 +145,7 @@ OPERATIONS
       tt : TRIPS &
       uu : USERS
     THEN
-      IF #rq.(rq : r_set &
+      IF #rq.(rq : r_requests &
               r_trip(rq) = tt &
               r_passenger(rq) = uu &
               r_status(rq) = accepted)
@@ -158,7 +158,7 @@ OPERATIONS
 
   rq <-- min_fitting_pending =
     PRE
-      #r.(r : r_set & r_status(r) = pending)
+      #r.(r : r_requests & r_status(r) = pending)
     THEN
       rq := min(r_status~[{pending}])
     END

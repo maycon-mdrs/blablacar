@@ -15,11 +15,11 @@ INVARIANT
   r_passenger_arr : REQUESTS --> USERS &
   r_seats_arr : REQUESTS --> 1..max_seats &
   r_status_arr : REQUESTS --> REQ_STATUS &
-  r_set = r_flag~[{TRUE}] &
-  r_trip = (r_set <| r_trip_arr) &
-  r_passenger = (r_set <| r_passenger_arr) &
-  r_seats = (r_set <| r_seats_arr) &
-  r_status = (r_set <| r_status_arr)
+  r_requests = r_flag~[{TRUE}] &
+  r_trip = (r_requests <| r_trip_arr) &
+  r_passenger = (r_requests <| r_passenger_arr) &
+  r_seats = (r_requests <| r_seats_arr) &
+  r_status = (r_requests <| r_status_arr)
 INITIALISATION
   BEGIN
     VAR ii IN
