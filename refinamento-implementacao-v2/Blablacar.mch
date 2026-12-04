@@ -151,8 +151,10 @@ OPERATIONS
       rr := failed
     END;
 
-  rr <-- accept_request(rq) =
+  rr <-- accept_request(rq, uu) =
     IF rq : requests &
+       uu : users &
+       uu = driver(req_trip(rq)) &
        req_status(rq) = pending &
        trip_status(req_trip(rq)) = open &
        occupation(req_trip(rq)) + req_seats(rq) <= seats(req_trip(rq))
@@ -176,8 +178,12 @@ OPERATIONS
       rr := failed
     END;
 
-  rr <-- refuse_request(rq) =
-    IF rq : requests & req_status(rq) = pending THEN
+  rr <-- refuse_request(rq, uu) =
+    IF rq : requests &
+       uu : users &
+       uu = driver(req_trip(rq)) &
+       req_status(rq) = pending
+    THEN
       rr := ok ||
       req_status := req_status <+ {rq |-> refused}
     ELSE

@@ -93,19 +93,20 @@ OPERATIONS
     END
   END;
 
-  rr <-- accept_request(rq) =
+  rr <-- accept_request(rq, uu) =
   BEGIN
-    VAR rex, st, tt, tstat, nseats, occ, rseats, r1 IN
+    VAR rex, st, tt, tstat, nseats, occ, rseats, drv, r1 IN
       rex <-- request_exists(rq);
       IF rex = TRUE THEN
         st <-- r_get_req_status(rq);
         IF st = pending THEN
           tt <-- get_req_trip(rq);
+          drv <-- t_get_driver(tt);
           tstat <-- t_get_trip_status(tt);
           nseats <-- t_get_seats(tt);
           occ <-- t_get_occupation(tt);
           rseats <-- r_get_req_seats(rq);
-          IF tstat = open & occ + rseats <= nseats THEN
+          IF uu = drv & tstat = open & occ + rseats <= nseats THEN
             r1 <-- add_occupation(tt, rseats);
             IF r1 = ok THEN
               rr <-- set_accepted(rq);
@@ -128,9 +129,23 @@ OPERATIONS
     END
   END;
 
-  rr <-- refuse_request(rq) =
+  rr <-- refuse_request(rq, uu) =
   BEGIN
-    rr <-- set_refused(rq)
+    VAR rex, st, tt, drv IN
+      rex <-- request_exists(rq);
+      IF rex = TRUE THEN
+        st <-- r_get_req_status(rq);
+        tt <-- get_req_trip(rq);
+        drv <-- t_get_driver(tt);
+        IF uu = drv & st = pending THEN
+          rr <-- set_refused(rq)
+        ELSE
+          rr := failed
+        END
+      ELSE
+        rr := failed
+      END
+    END
   END;
 
   rr <-- auto_accept_fitting =
