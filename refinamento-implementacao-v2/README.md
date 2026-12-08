@@ -14,6 +14,7 @@ A raiz do repositório permanece a especificação abstrata da entrega 1. Trabal
 | Documento | Para quê |
 |-----------|----------|
 | [`docs/passo-a-passo-abstrato-concreto.md`](docs/passo-a-passo-abstrato-concreto.md) | **Comece aqui:** o que mudou em cada camada e por quê (X abstrato → Y concreto) |
+| [`docs/caminho-abstrato-ao-codigo.md`](docs/caminho-abstrato-ao-codigo.md) | Caminho MACHINE → REFINEMENT → IMPLEMENTATION → C (o que manteve/mudou e por quê) |
 | [`GUIA-ABSTRATO-PARA-CONCRETO.md`](GUIA-ABSTRATO-PARA-CONCRETO.md) | Guia de estudo (padrões: conjuntos→arrays, `ANY`→`min`, gluing, …) |
 | [`docs/plano-refinamento-implementacao.md`](docs/plano-refinamento-implementacao.md) | Árvore de artefatos e partição Users/Trips/Requests/History |
 | [`docs/decisoes/02-refinamento-estruturado.md`](docs/decisoes/02-refinamento-estruturado.md) | Decisão arquitetural da v2 (sem `*R` nos componentes) |
