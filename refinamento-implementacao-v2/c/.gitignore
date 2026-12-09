@@ -1,12 +1,16 @@
+# Build
+out/
 blablacar_cli.exe
 blablacar_cli
 *.o
 *.obj
 *.exe
+
+# Python
 __pycache__/
 *.pyc
-!generated/stub/**
-generated/*
-!generated/README.md
-!generated/stub/
-!generated/stub/**
+
+# C do Atelier na raiz (Main.c permanece versionado)
+*.c
+!Main.c
+*.h

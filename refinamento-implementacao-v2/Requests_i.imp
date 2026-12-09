@@ -33,8 +33,8 @@ INITIALISATION
         r_status_arr(ii) := refused;
         ii := ii + 1
       INVARIANT
-        ii : 1..101 &
-        !jj.(jj : 1..(ii-1) => r_flag(jj) = FALSE)
+        ii : 0..101 &
+        !jj.(jj : 0..(ii-1) => r_flag(jj) = FALSE)
       VARIANT
         101 - ii
       END
@@ -119,7 +119,7 @@ OPERATIONS
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..101
+        ii : 0..101
       VARIANT
         101 - ii
       END;
@@ -147,7 +147,7 @@ OPERATIONS
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..101
+        ii : 0..101
       VARIANT
         101 - ii
       END;
@@ -204,7 +204,7 @@ OPERATIONS
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..101 &
+        ii : 0..101 &
         fit_found : BOOL
       VARIANT
         101 - ii
@@ -237,7 +237,7 @@ OPERATIONS
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..101 &
+        ii : 0..101 &
         fit_found : BOOL
       VARIANT
         101 - ii
@@ -264,7 +264,7 @@ OPERATIONS
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..101 &
+        ii : 0..101 &
         fit_found : BOOL &
         rq : REQUESTS
       VARIANT

@@ -215,7 +215,7 @@ OPERATIONS
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..101 &
+        ii : 0..101 &
         fit_found : BOOL &
         chosen_req : REQUESTS
       VARIANT

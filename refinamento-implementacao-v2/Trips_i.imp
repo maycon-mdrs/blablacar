@@ -45,8 +45,8 @@ INITIALISATION
         t_occupation_arr(ii) := 0;
         ii := ii + 1
       INVARIANT
-        ii : 1..51 &
-        !jj.(jj : 1..(ii-1) => t_flag(jj) = FALSE)
+        ii : 0..51 &
+        !jj.(jj : 0..(ii-1) => t_flag(jj) = FALSE)
       VARIANT
         51 - ii
       END

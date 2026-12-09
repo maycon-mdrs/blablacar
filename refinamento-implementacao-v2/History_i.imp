@@ -8,21 +8,21 @@ CONCRETE_VARIABLES
   h_arr
 INVARIANT
   h_history_len : 0..max_hist &
-  h_arr : 1..max_hist --> TRIPS &
+  h_arr : 0..max_hist --> TRIPS &
   h_hist = (1..h_history_len) <| h_arr &
   (1..h_history_len) <| h_arr : 1..h_history_len >-> TRIPS
 INITIALISATION
   BEGIN
     h_history_len := 0;
     VAR ii IN
-      ii := 1;
+      ii := 0;
       WHILE ii <= 50
       DO
         h_arr(ii) := trip0;
         ii := ii + 1
       INVARIANT
-        ii : 1..51 &
-        !jj.(jj : 1..(ii-1) => h_arr(jj) = trip0)
+        ii : 0..51 &
+        !jj.(jj : 0..(ii-1) => h_arr(jj) = trip0)
       VARIANT
         51 - ii
       END

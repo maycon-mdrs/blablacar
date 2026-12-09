@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 UI_DIR = ROOT / "ui"
-DEFAULT_CLI = ROOT / ("blablacar_cli.exe" if os.name == "nt" else "blablacar_cli")
+_CLI_NAME = "blablacar_cli.exe" if os.name == "nt" else "blablacar_cli"
 HOST = "127.0.0.1"
 PORT = 8765
 
@@ -26,7 +26,12 @@ _cli_lock = threading.RLock()
 
 def cli_path() -> Path:
     env = os.environ.get("BLABLACAR_CLI")
-    return Path(env) if env else DEFAULT_CLI
+    if env:
+        return Path(env)
+    for candidate in (ROOT / "out" / _CLI_NAME, ROOT / _CLI_NAME):
+        if candidate.exists():
+            return candidate
+    return ROOT / "out" / _CLI_NAME
 
 
 def ensure_cli() -> subprocess.Popen:
@@ -37,7 +42,7 @@ def ensure_cli() -> subprocess.Popen:
     path = cli_path()
     if not path.exists():
         raise FileNotFoundError(
-            f"CLI não encontrado: {path}. Compile com build.ps1 primeiro."
+            f"CLI não encontrado: {path}. Compile com scripts/build.ps1 primeiro."
         )
     _cli_proc = subprocess.Popen(
         [str(path), "--cli"],

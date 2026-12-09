@@ -6,7 +6,7 @@ Entrega 2 enxuta (em relação à v1):
 - `Blablacar_i` importa **Users**, **Trips**, **Requests**, **History**
 - Componentes: `M → _i` (sem `*R` intermediário)
 - Mutações defensivas: `PRE` (tipagem) + `IF` → `REPORT = {ok, failed}`
-- Contexto: carriers `1..N` (para `min`), testemunhos `user0`/`trip0`/…, `VALUES` no `ctx_i`
+- Contexto: carriers `0..N` (C4B / `min`), testemunhos `user0`/`trip0`/… `= 0`, `VALUES` no `ctx_i`
 
 A raiz do repositório permanece a especificação abstrata da entrega 1. Trabalhe nesta pasta.
 
@@ -23,6 +23,6 @@ Documento único atualizado: [`DOCUMENTACAO-COMPLETA.md`](DOCUMENTACAO-COMPLETA.
 | [`docs/decisoes/02-refinamento-estruturado.md`](docs/decisoes/02-refinamento-estruturado.md) | Decisão arquitetural da v2 (sem `*R` nos componentes) |
 | [`docs/atelier-b.md`](docs/atelier-b.md) | Notas de uso do Atelier-B |
 | [`docs/testes-e-validacao.md`](docs/testes-e-validacao.md) | Roteiro ProB/Atelier-B, C gerado e UI (caderno de resultados) |
-| [`c/README.md`](c/README.md) | Compilar Main/CLI, stub vs Translate, UI burra + `*_exists` |
+| [`c/README.md`](c/README.md) | C na raiz (`Main` + Translate); `scripts/sync-atelier` + `scripts/build`; UI burra |
 
 Comparação com [`../refinamento-implementacao-v1`](../refinamento-implementacao-v1): a v1 tinha `UsersR`/`TripsR`/`RequestsR`/`HistoryR`; a v2 mantém History, mas sem os `*R` dos componentes.

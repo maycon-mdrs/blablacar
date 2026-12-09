@@ -25,8 +25,8 @@ INITIALISATION
         u_score_arr(ii) := 0;
         ii := ii + 1
       INVARIANT
-        ii : 1..21 &
-        !jj.(jj : 1..(ii-1) =>
+        ii : 0..21 &
+        !jj.(jj : 0..(ii-1) =>
              u_flag(jj) = FALSE &
              u_verified_arr(jj) = FALSE &
              u_score_arr(jj) = 0)

@@ -87,31 +87,22 @@ POs não precisam do provador interativo (PDF); ter certeza da validade para a a
 
 ## 3. Gerar C (automático) e ligar UI
 
-1. No Atelier-B: **Translate** nas implementações.
-2. Copiar `.c` / `.h` gerados para [`../c/generated/`](../c/generated/) (**não editar** o corpo gerado).
-3. Compilar: `powershell -ExecutionPolicy Bypass -File ..\c\build.ps1` (usa `generated/` se houver; senão o **stub** de desenvolvimento).
-4. Demo: `..\c\blablacar_cli.exe --demo`
+1. No Atelier-B: **Code generator** nas `*_i` (saída em `blablacarv2/lang/c`).
+2. Sincronizar para a raiz de `c/`: `powershell -ExecutionPolicy Bypass -File ..\c\scripts\sync-atelier.ps1` (**não editar** o corpo gerado).
+3. Compilar: `powershell -ExecutionPolicy Bypass -File ..\c\scripts\build.ps1`
+4. Demo: `..\c\out\blablacar_cli.exe --demo`
 5. UI: `py -3 ..\c\bridge\server.py` → abrir http://127.0.0.1:8765/
 
-### Resultados locais (stub, 2026-03-04)
+### Resultados locais
 
 | Item | Resultado |
 |------|-----------|
-| `build.ps1` (MSVC `cl`) | OK → `c/blablacar_cli.exe` |
-| `--demo` (cenário feliz + register duplicado failed) | OK |
-| `--cli` JSON `register 1` / de novo | `ok` / `failed` |
-| Ponte `POST /op` via `py -3 bridge/server.py` | `ok` / `failed` |
+| `scripts/build.ps1` (MSVC `cl`) | depende do Translate ter emitido `.c` |
+| `--demo` / `--cli` / ponte UI | após build OK |
 | ProB / Atelier POs | _pendente (GUI)_ |
-| Translate real em `generated/` | _pendente_ |
+| Translate real (`.c` + `.h` na raiz de `c/`) | _pendente_ (hoje só `.h` no Atelier) |
 
-### Stub vs gerado
-
-| Modo | Quando |
-|------|--------|
-| `c/generated/stub/` | desenvolvimento da UI sem Atelier |
-| `c/generated/` com artefatos reais | entrega / apresentação |
-
-Trocar: substituir stub pelos arquivos traduzidos e recompilar. Ajustar nomes em `Main.c` se o Atelier usar macros diferentes.
+Ajuste nomes em `Main.c` se o Atelier usar macros diferentes das esperadas.
 
 ---
 

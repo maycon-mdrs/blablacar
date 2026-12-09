@@ -18,8 +18,10 @@
     cancelled_req: "Cancelado",
   };
 
-  /* Carrier concreto do stub/impl (1..MAX). A UI descobre ids via *_exists. */
-  const MAX_ID = 32;
+  /* Carriers concretos 0..N (C4B). A UI descobre ids via *_exists. */
+  const MAX_USER = 20;
+  const MAX_TRIP = 50;
+  const MAX_REQ = 100;
 
   const state = {
     page: "home",
@@ -118,17 +120,21 @@
     const trips = new Set();
     const requests = new Set();
     const jobs = [];
-    for (let i = 1; i <= MAX_ID; i += 1) {
+    for (let i = 0; i <= MAX_USER; i += 1) {
       jobs.push(
         callOp("user_exists", [i], null, { silent: true }).then((res) => {
           if (res.report === "ok" && res.out) users.add(i);
         })
       );
+    }
+    for (let i = 0; i <= MAX_TRIP; i += 1) {
       jobs.push(
         callOp("trip_exists", [i], null, { silent: true }).then((res) => {
           if (res.report === "ok" && res.out) trips.add(i);
         })
       );
+    }
+    for (let i = 0; i <= MAX_REQ; i += 1) {
       jobs.push(
         callOp("request_exists", [i], null, { silent: true }).then((res) => {
           if (res.report === "ok" && res.out) requests.add(i);

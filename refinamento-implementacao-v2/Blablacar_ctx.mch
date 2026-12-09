@@ -4,7 +4,7 @@ SETS
   TRIP_STATUS = {open, full, ongoing, finished, cancelled};
   REQ_STATUS = {pending, accepted, refused, cancelled_req};
   REPORT = {ok, failed}
-CONSTANTS
+CONCRETE_CONSTANTS
   USERS,
   TRIPS,
   LOCATIONS,
@@ -17,10 +17,10 @@ CONSTANTS
   loc0,
   req0
 PROPERTIES
-  USERS = 1..20 &
-  TRIPS = 1..50 &
-  LOCATIONS = 1..30 &
-  REQUESTS = 1..100 &
+  USERS = 0..20 &
+  TRIPS = 0..50 &
+  LOCATIONS = 0..30 &
+  REQUESTS = 0..100 &
   min_score : 0..5 &
   min_score = 0 &
   max_seats : NAT1 &
@@ -28,11 +28,11 @@ PROPERTIES
   max_hist : NAT1 &
   max_hist = 50 &
   user0 : USERS &
-  user0 = 1 &
+  user0 = 0 &
   trip0 : TRIPS &
-  trip0 = 1 &
+  trip0 = 0 &
   loc0 : LOCATIONS &
-  loc0 = 1 &
+  loc0 = 0 &
   req0 : REQUESTS &
-  req0 = 1
+  req0 = 0
 END
