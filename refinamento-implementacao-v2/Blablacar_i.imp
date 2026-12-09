@@ -45,11 +45,13 @@ OPERATIONS
 
   rr <-- create_trip(tt, dd, oo, dest, nn, pp) =
   BEGIN
-    VAR ex, ver IN
-      ex <-- u_user_exists(dd);
-      IF ex = TRUE THEN
-        ver <-- u_is_verified(dd);
-        IF ver = TRUE & oo /= dest THEN
+    VAR user_present, verified_ok IN
+      user_present := FALSE;
+      verified_ok := FALSE;
+      user_present <-- u_user_exists(dd);
+      IF user_present = TRUE THEN
+        verified_ok <-- u_is_verified(dd);
+        IF verified_ok = TRUE & oo /= dest THEN
           rr <-- t_create_trip(tt, dd, oo, dest, nn, pp)
         ELSE
           rr := failed
@@ -62,26 +64,37 @@ OPERATIONS
 
   rr <-- request_ride(rq, tt, uu, nn) =
   BEGIN
-    VAR uex, tex, ver, sc, st, drv, nseats, occ, act, rex IN
-      uex <-- u_user_exists(uu);
-      tex <-- t_trip_exists(tt);
-      rex <-- r_request_exists(rq);
-      IF uex = TRUE & tex = TRUE & rex = FALSE THEN
-        ver <-- u_is_verified(uu);
-        sc <-- u_user_score(uu);
-        st <-- t_get_trip_status(tt);
-        drv <-- t_get_driver(tt);
-        nseats <-- t_get_seats(tt);
-        occ <-- t_get_occupation(tt);
-        act <-- has_active_on(tt, uu);
-        IF ver = TRUE &
-           sc >= min_score &
-           st = open &
-           uu /= drv &
-           nn : 1..max_seats &
-           nn <= nseats &
-           occ < nseats &
-           act = FALSE
+    VAR user_present, trip_present, verified_ok, score_val, trip_stat,
+        driver_id, trip_seats, trip_occ, has_active, req_present IN
+      user_present := FALSE;
+      trip_present := FALSE;
+      verified_ok := FALSE;
+      score_val := 0;
+      trip_stat := cancelled;
+      driver_id := user0;
+      trip_seats := 0;
+      trip_occ := 0;
+      has_active := FALSE;
+      req_present := FALSE;
+      user_present <-- u_user_exists(uu);
+      trip_present <-- t_trip_exists(tt);
+      req_present <-- r_request_exists(rq);
+      IF user_present = TRUE & trip_present = TRUE & req_present = FALSE THEN
+        verified_ok <-- u_is_verified(uu);
+        score_val <-- u_user_score(uu);
+        trip_stat <-- t_get_trip_status(tt);
+        driver_id <-- t_get_driver(tt);
+        trip_seats <-- t_get_seats(tt);
+        trip_occ <-- t_get_occupation(tt);
+        has_active <-- has_active_on(tt, uu);
+        IF verified_ok = TRUE &
+           score_val >= min_score &
+           trip_stat = open &
+           uu /= driver_id &
+           nn >= 1 & nn <= max_seats &
+           nn <= trip_seats &
+           trip_occ < trip_seats &
+           has_active = FALSE
         THEN
           rr <-- create_request(rq, tt, uu, nn)
         ELSE
@@ -95,24 +108,38 @@ OPERATIONS
 
   rr <-- accept_request(rq, uu) =
   BEGIN
-    VAR rex, st, tt, tstat, nseats, occ, rseats, drv, r1 IN
-      rex <-- r_request_exists(rq);
-      IF rex = TRUE THEN
-        st <-- r_get_req_status(rq);
-        IF st = pending THEN
-          tt <-- get_req_trip(rq);
-          drv <-- t_get_driver(tt);
-          tstat <-- t_get_trip_status(tt);
-          nseats <-- t_get_seats(tt);
-          occ <-- t_get_occupation(tt);
-          rseats <-- r_get_req_seats(rq);
-          IF uu = drv & tstat = open & occ + rseats <= nseats THEN
-            r1 <-- add_occupation(tt, rseats);
-            IF r1 = ok THEN
+    VAR req_present, req_stat, trip_id, trip_stat, trip_seats, trip_occ,
+        req_seats_val, driver_id, mod_rr, sum_occ IN
+      req_present := FALSE;
+      req_stat := refused;
+      trip_id := trip0;
+      trip_stat := cancelled;
+      trip_seats := 0;
+      trip_occ := 0;
+      req_seats_val := 0;
+      driver_id := user0;
+      mod_rr := failed;
+      sum_occ := 0;
+      req_present <-- r_request_exists(rq);
+      IF req_present = TRUE THEN
+        req_stat <-- r_get_req_status(rq);
+        IF req_stat = pending THEN
+          trip_id <-- get_req_trip(rq);
+          driver_id <-- t_get_driver(trip_id);
+          trip_stat <-- t_get_trip_status(trip_id);
+          trip_seats <-- t_get_seats(trip_id);
+          trip_occ <-- t_get_occupation(trip_id);
+          req_seats_val <-- r_get_req_seats(rq);
+          sum_occ := trip_occ + req_seats_val;
+          IF uu = driver_id & trip_stat = open &
+             sum_occ <= trip_seats
+          THEN
+            mod_rr <-- add_occupation(trip_id, req_seats_val);
+            IF mod_rr = ok THEN
               rr <-- set_accepted(rq);
-              tstat <-- t_get_trip_status(tt);
-              IF tstat = full THEN
-                r1 <-- refuse_pending_of_trip(tt)
+              trip_stat <-- t_get_trip_status(trip_id);
+              IF trip_stat = full THEN
+                mod_rr <-- refuse_pending_of_trip(trip_id)
               END
             ELSE
               rr := failed
@@ -131,13 +158,17 @@ OPERATIONS
 
   rr <-- refuse_request(rq, uu) =
   BEGIN
-    VAR rex, st, tt, drv IN
-      rex <-- r_request_exists(rq);
-      IF rex = TRUE THEN
-        st <-- r_get_req_status(rq);
-        tt <-- get_req_trip(rq);
-        drv <-- t_get_driver(tt);
-        IF uu = drv & st = pending THEN
+    VAR req_present, req_stat, trip_id, driver_id IN
+      req_present := FALSE;
+      req_stat := refused;
+      trip_id := trip0;
+      driver_id := user0;
+      req_present <-- r_request_exists(rq);
+      IF req_present = TRUE THEN
+        req_stat <-- r_get_req_status(rq);
+        trip_id <-- get_req_trip(rq);
+        driver_id <-- t_get_driver(trip_id);
+        IF uu = driver_id & req_stat = pending THEN
           rr <-- set_refused(rq)
         ELSE
           rr := failed
@@ -150,44 +181,55 @@ OPERATIONS
 
   rr <-- auto_accept_fitting =
   BEGIN
-    VAR ii, found, rq, st, tt, tstat, nseats, occ, rseats, rex, r1 IN
-      ii := 1;
-      found := FALSE;
-      rq := 1;
-      WHILE ii <= 100 & found = FALSE
+    VAR ii, fit_found, chosen_req, req_stat, trip_id, trip_stat,
+        trip_seats, trip_occ, req_seats_val, req_present, mod_rr, sum_occ IN
+      ii := req0;
+      fit_found := FALSE;
+      chosen_req := req0;
+      req_stat := refused;
+      trip_id := trip0;
+      trip_stat := cancelled;
+      trip_seats := 0;
+      trip_occ := 0;
+      req_seats_val := 0;
+      req_present := FALSE;
+      mod_rr := failed;
+      sum_occ := 0;
+      WHILE ii <= 100 & fit_found = FALSE
       DO
-        rex <-- r_request_exists(ii);
-        IF rex = TRUE THEN
-          st <-- r_get_req_status(ii);
-          IF st = pending THEN
-            tt <-- get_req_trip(ii);
-            tstat <-- t_get_trip_status(tt);
-            nseats <-- t_get_seats(tt);
-            occ <-- t_get_occupation(tt);
-            rseats <-- r_get_req_seats(ii);
-            IF tstat = open & occ + rseats <= nseats THEN
-              rq := ii;
-              found := TRUE
+        req_present <-- r_request_exists(ii);
+        IF req_present = TRUE THEN
+          req_stat <-- r_get_req_status(ii);
+          IF req_stat = pending THEN
+            trip_id <-- get_req_trip(ii);
+            trip_stat <-- t_get_trip_status(trip_id);
+            trip_seats <-- t_get_seats(trip_id);
+            trip_occ <-- t_get_occupation(trip_id);
+            req_seats_val <-- r_get_req_seats(ii);
+            sum_occ := trip_occ + req_seats_val;
+            IF trip_stat = open & sum_occ <= trip_seats THEN
+              chosen_req := ii;
+              fit_found := TRUE
             END
           END
         END;
         ii := ii + 1
       INVARIANT
         ii : 1..101 &
-        found : BOOL &
-        rq : REQUESTS
+        fit_found : BOOL &
+        chosen_req : REQUESTS
       VARIANT
         101 - ii
       END;
-      IF found = TRUE THEN
-        rseats <-- r_get_req_seats(rq);
-        tt <-- get_req_trip(rq);
-        r1 <-- add_occupation(tt, rseats);
-        IF r1 = ok THEN
-          rr <-- set_accepted(rq);
-          tstat <-- t_get_trip_status(tt);
-          IF tstat = full THEN
-            r1 <-- refuse_pending_of_trip(tt)
+      IF fit_found = TRUE THEN
+        req_seats_val <-- r_get_req_seats(chosen_req);
+        trip_id <-- get_req_trip(chosen_req);
+        mod_rr <-- add_occupation(trip_id, req_seats_val);
+        IF mod_rr = ok THEN
+          rr <-- set_accepted(chosen_req);
+          trip_stat <-- t_get_trip_status(trip_id);
+          IF trip_stat = full THEN
+            mod_rr <-- refuse_pending_of_trip(trip_id)
           END
         ELSE
           rr := failed
@@ -200,21 +242,29 @@ OPERATIONS
 
   rr <-- cancel_request(rq, uu) =
   BEGIN
-    VAR rex, st, tt, tstat, pass, rseats, r1 IN
-      rex <-- r_request_exists(rq);
-      IF rex = TRUE THEN
-        st <-- r_get_req_status(rq);
-        tt <-- get_req_trip(rq);
-        pass <-- get_req_passenger(rq);
-        tstat <-- t_get_trip_status(tt);
-        IF uu = pass &
-           (st = pending or st = accepted) &
-           (tstat = open or tstat = full)
+    VAR req_present, req_stat, trip_id, trip_stat, passenger_id,
+        req_seats_val, mod_rr IN
+      req_present := FALSE;
+      req_stat := refused;
+      trip_id := trip0;
+      trip_stat := cancelled;
+      passenger_id := user0;
+      req_seats_val := 0;
+      mod_rr := failed;
+      req_present <-- r_request_exists(rq);
+      IF req_present = TRUE THEN
+        req_stat <-- r_get_req_status(rq);
+        trip_id <-- get_req_trip(rq);
+        passenger_id <-- get_req_passenger(rq);
+        trip_stat <-- t_get_trip_status(trip_id);
+        IF uu = passenger_id &
+           (req_stat = pending or req_stat = accepted) &
+           (trip_stat = open or trip_stat = full)
         THEN
-          IF st = accepted THEN
-            rseats <-- r_get_req_seats(rq);
-            r1 <-- release_occupation(tt, rseats);
-            IF r1 = ok THEN
+          IF req_stat = accepted THEN
+            req_seats_val <-- r_get_req_seats(rq);
+            mod_rr <-- release_occupation(trip_id, req_seats_val);
+            IF mod_rr = ok THEN
               rr <-- set_cancelled(rq)
             ELSE
               rr := failed
@@ -233,13 +283,17 @@ OPERATIONS
 
   rr <-- cancel_trip(tt, uu) =
   BEGIN
-    VAR tex, tstat, drv, r1 IN
-      tex <-- t_trip_exists(tt);
-      IF tex = TRUE THEN
-        drv <-- t_get_driver(tt);
-        tstat <-- t_get_trip_status(tt);
-        IF uu = drv & (tstat = open or tstat = full) THEN
-          r1 <-- cancel_active_of_trip(tt);
+    VAR trip_present, trip_stat, driver_id, mod_rr IN
+      trip_present := FALSE;
+      trip_stat := cancelled;
+      driver_id := user0;
+      mod_rr := failed;
+      trip_present <-- t_trip_exists(tt);
+      IF trip_present = TRUE THEN
+        driver_id <-- t_get_driver(tt);
+        trip_stat <-- t_get_trip_status(tt);
+        IF uu = driver_id & (trip_stat = open or trip_stat = full) THEN
+          mod_rr <-- cancel_active_of_trip(tt);
           rr <-- clear_occupation(tt)
         ELSE
           rr := failed
@@ -252,14 +306,21 @@ OPERATIONS
 
   rr <-- start_trip(tt, uu) =
   BEGIN
-    VAR tex, tstat, occ, drv, r1 IN
-      tex <-- t_trip_exists(tt);
-      IF tex = TRUE THEN
-        drv <-- t_get_driver(tt);
-        tstat <-- t_get_trip_status(tt);
-        occ <-- t_get_occupation(tt);
-        IF uu = drv & (tstat = open or tstat = full) & occ >= 1 THEN
-          r1 <-- refuse_pending_of_trip(tt);
+    VAR trip_present, trip_stat, trip_occ, driver_id, mod_rr IN
+      trip_present := FALSE;
+      trip_stat := cancelled;
+      trip_occ := 0;
+      driver_id := user0;
+      mod_rr := failed;
+      trip_present <-- t_trip_exists(tt);
+      IF trip_present = TRUE THEN
+        driver_id <-- t_get_driver(tt);
+        trip_stat <-- t_get_trip_status(tt);
+        trip_occ <-- t_get_occupation(tt);
+        IF uu = driver_id & (trip_stat = open or trip_stat = full) &
+           trip_occ >= 1
+        THEN
+          mod_rr <-- refuse_pending_of_trip(tt);
           rr <-- set_ongoing(tt)
         ELSE
           rr := failed
@@ -272,14 +333,18 @@ OPERATIONS
 
   rr <-- finish_trip(tt, uu) =
   BEGIN
-    VAR tex, tstat, drv, r1 IN
-      tex <-- t_trip_exists(tt);
-      IF tex = TRUE THEN
-        drv <-- t_get_driver(tt);
-        tstat <-- t_get_trip_status(tt);
-        IF uu = drv & tstat = ongoing THEN
-          r1 <-- set_finished(tt);
-          IF r1 = ok THEN
+    VAR trip_present, trip_stat, driver_id, mod_rr IN
+      trip_present := FALSE;
+      trip_stat := cancelled;
+      driver_id := user0;
+      mod_rr := failed;
+      trip_present <-- t_trip_exists(tt);
+      IF trip_present = TRUE THEN
+        driver_id <-- t_get_driver(tt);
+        trip_stat <-- t_get_trip_status(tt);
+        IF uu = driver_id & trip_stat = ongoing THEN
+          mod_rr <-- set_finished(tt);
+          IF mod_rr = ok THEN
             rr <-- append(tt)
           ELSE
             rr := failed

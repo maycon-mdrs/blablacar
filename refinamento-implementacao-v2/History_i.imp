@@ -18,11 +18,11 @@ INITIALISATION
       ii := 1;
       WHILE ii <= 50
       DO
-        h_arr(ii) := 1;
+        h_arr(ii) := trip0;
         ii := ii + 1
       INVARIANT
         ii : 1..51 &
-        !jj.(jj : 1..(ii-1) => h_arr(jj) = 1)
+        !jj.(jj : 1..(ii-1) => h_arr(jj) = trip0)
       VARIANT
         51 - ii
       END
@@ -31,32 +31,37 @@ INITIALISATION
 OPERATIONS
   rr <-- append(tt) =
   BEGIN
-    IF tt : TRIPS & h_history_len < max_hist THEN
-      VAR seen, ii IN
-        seen := FALSE;
-        ii := 1;
-        WHILE ii <= h_history_len
+    VAR already_seen, ii, cur, new_idx, hlen IN
+      hlen := h_history_len;
+      already_seen := FALSE;
+      ii := 1;
+      cur := trip0;
+      new_idx := 1;
+      IF hlen < max_hist THEN
+        WHILE ii <= hlen
         DO
-          IF h_arr(ii) = tt THEN
-            seen := TRUE
+          cur := h_arr(ii);
+          IF cur = tt THEN
+            already_seen := TRUE
           END;
           ii := ii + 1
         INVARIANT
-          ii : 1..(h_history_len+1) &
-          seen : BOOL
+          ii : 1..(hlen + 1) &
+          already_seen : BOOL
         VARIANT
-          h_history_len + 1 - ii
+          hlen + 1 - ii
         END;
-        IF seen = FALSE THEN
+        IF already_seen = FALSE THEN
           rr := ok;
-          h_arr(h_history_len + 1) := tt;
-          h_history_len := h_history_len + 1
+          new_idx := hlen + 1;
+          h_arr(new_idx) := tt;
+          h_history_len := new_idx
         ELSE
           rr := failed
         END
+      ELSE
+        rr := failed
       END
-    ELSE
-      rr := failed
     END
   END;
 
@@ -72,23 +77,26 @@ OPERATIONS
 
   nn <-- h_history_position(tt) =
   BEGIN
-    VAR ii, found IN
+    VAR ii, fit_found, cur, hlen IN
+      hlen := h_history_len;
       ii := 1;
-      found := FALSE;
+      fit_found := FALSE;
       nn := 1;
-      WHILE ii <= h_history_len & found = FALSE
+      cur := trip0;
+      WHILE ii <= hlen & fit_found = FALSE
       DO
-        IF h_arr(ii) = tt THEN
+        cur := h_arr(ii);
+        IF cur = tt THEN
           nn := ii;
-          found := TRUE
+          fit_found := TRUE
         END;
         ii := ii + 1
       INVARIANT
-        ii : 1..(h_history_len+1) &
-        found : BOOL &
+        ii : 1..(hlen + 1) &
+        fit_found : BOOL &
         nn : 1..max_hist
       VARIANT
-        h_history_len + 1 - ii
+        hlen + 1 - ii
       END
     END
   END

@@ -13,8 +13,9 @@ A v1 usava quatro componentes com `M→R→_i`. A v2 corta os `*R` intermediári
 1. `Blablacar → BlablacarR → Blablacar_i` com `IMPORTS Users, Trips, Requests, History`.
 2. Componentes: `M → _i` (sem `UsersR` / `TripsR` / `RequestsR` / `HistoryR`).
 3. Histórico em **History** (`h_history_len`, `h_hist`).
-4. Programação defensiva `ok`/`failed` na fachada.
-5. Trabalho isolado em `refinamento-implementacao-v2/`.
+4. Programação defensiva `ok`/`failed` na fachada (`PRE` tipagem + `IF`).
+5. Carriers inteiros `1..N` + testemunhos `user0`/… (para `min` e loops tiparem).
+6. Trabalho isolado em `refinamento-implementacao-v2/`.
 
 ## Motivos
 

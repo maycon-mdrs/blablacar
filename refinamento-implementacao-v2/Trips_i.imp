@@ -32,13 +32,13 @@ INVARIANT
 INITIALISATION
   BEGIN
     VAR ii IN
-      ii := 1;
+      ii := trip0;
       WHILE ii <= 50
       DO
         t_flag(ii) := FALSE;
-        t_driver_arr(ii) := 1;
-        t_origin_arr(ii) := 1;
-        t_destination_arr(ii) := 1;
+        t_driver_arr(ii) := user0;
+        t_origin_arr(ii) := loc0;
+        t_destination_arr(ii) := loc0;
         t_seats_arr(ii) := 1;
         t_price_arr(ii) := 0;
         t_status_arr(ii) := cancelled;
@@ -55,107 +55,127 @@ INITIALISATION
 OPERATIONS
   rr <-- t_create_trip(tt, dd, oo, dest, nn, pp) =
   BEGIN
-    IF tt : TRIPS &
-       t_flag(tt) = FALSE &
-       dd : USERS &
-       oo : LOCATIONS &
-       dest : LOCATIONS &
-       oo /= dest &
-       nn : 1..max_seats &
-       pp : NAT
-    THEN
-      rr := ok;
-      t_flag(tt) := TRUE;
-      t_driver_arr(tt) := dd;
-      t_origin_arr(tt) := oo;
-      t_destination_arr(tt) := dest;
-      t_seats_arr(tt) := nn;
-      t_price_arr(tt) := pp;
-      t_status_arr(tt) := open;
-      t_occupation_arr(tt) := 0
-    ELSE
-      rr := failed
+    VAR fl IN
+      fl := t_flag(tt);
+      IF fl = FALSE &
+         oo /= dest &
+         nn >= 1 & nn <= max_seats &
+         pp >= 0
+      THEN
+        rr := ok;
+        t_flag(tt) := TRUE;
+        t_driver_arr(tt) := dd;
+        t_origin_arr(tt) := oo;
+        t_destination_arr(tt) := dest;
+        t_seats_arr(tt) := nn;
+        t_price_arr(tt) := pp;
+        t_status_arr(tt) := open;
+        t_occupation_arr(tt) := 0
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- add_occupation(tt, nn) =
   BEGIN
-    IF tt : TRIPS &
-       t_flag(tt) = TRUE &
-       t_status_arr(tt) = open &
-       nn : 1..max_seats &
-       t_occupation_arr(tt) + nn <= t_seats_arr(tt)
-    THEN
-      t_occupation_arr(tt) := t_occupation_arr(tt) + nn;
-      IF t_occupation_arr(tt) = t_seats_arr(tt) THEN
-        t_status_arr(tt) := full
-      END;
-      rr := ok
-    ELSE
-      rr := failed
+    VAR fl, st, occ, nseats, new_occ IN
+      fl := t_flag(tt);
+      st := t_status_arr(tt);
+      occ := t_occupation_arr(tt);
+      nseats := t_seats_arr(tt);
+      new_occ := 0;
+      IF fl = TRUE &
+         st = open &
+         nn >= 1 & nn <= max_seats
+      THEN
+        new_occ := occ + nn;
+        IF new_occ <= nseats THEN
+          t_occupation_arr(tt) := new_occ;
+          IF new_occ = nseats THEN
+            t_status_arr(tt) := full
+          END;
+          rr := ok
+        ELSE
+          rr := failed
+        END
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- release_occupation(tt, nn) =
   BEGIN
-    IF tt : TRIPS &
-       t_flag(tt) = TRUE &
-       (t_status_arr(tt) = open or t_status_arr(tt) = full) &
-       nn : 1..max_seats &
-       t_occupation_arr(tt) >= nn
-    THEN
-      rr := ok;
-      t_occupation_arr(tt) := t_occupation_arr(tt) - nn;
-      t_status_arr(tt) := open
-    ELSE
-      rr := failed
+    VAR fl, st, occ IN
+      fl := t_flag(tt);
+      st := t_status_arr(tt);
+      occ := t_occupation_arr(tt);
+      IF fl = TRUE &
+         (st = open or st = full) &
+         nn >= 1 & nn <= max_seats &
+         occ >= nn
+      THEN
+        rr := ok;
+        t_occupation_arr(tt) := occ - nn;
+        t_status_arr(tt) := open
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- clear_occupation(tt) =
   BEGIN
-    IF tt : TRIPS &
-       t_flag(tt) = TRUE &
-       (t_status_arr(tt) = open or t_status_arr(tt) = full)
-    THEN
-      rr := ok;
-      t_occupation_arr(tt) := 0;
-      t_status_arr(tt) := cancelled
-    ELSE
-      rr := failed
+    VAR fl, st IN
+      fl := t_flag(tt);
+      st := t_status_arr(tt);
+      IF fl = TRUE & (st = open or st = full) THEN
+        rr := ok;
+        t_occupation_arr(tt) := 0;
+        t_status_arr(tt) := cancelled
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- set_ongoing(tt) =
   BEGIN
-    IF tt : TRIPS &
-       t_flag(tt) = TRUE &
-       (t_status_arr(tt) = open or t_status_arr(tt) = full) &
-       t_occupation_arr(tt) >= 1
-    THEN
-      rr := ok;
-      t_status_arr(tt) := ongoing
-    ELSE
-      rr := failed
+    VAR fl, st, occ IN
+      fl := t_flag(tt);
+      st := t_status_arr(tt);
+      occ := t_occupation_arr(tt);
+      IF fl = TRUE & (st = open or st = full) & occ >= 1 THEN
+        rr := ok;
+        t_status_arr(tt) := ongoing
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- set_finished(tt) =
   BEGIN
-    IF tt : TRIPS &
-       t_flag(tt) = TRUE &
-       t_status_arr(tt) = ongoing
-    THEN
-      rr := ok;
-      t_status_arr(tt) := finished
-    ELSE
-      rr := failed
+    VAR fl, st IN
+      fl := t_flag(tt);
+      st := t_status_arr(tt);
+      IF fl = TRUE & st = ongoing THEN
+        rr := ok;
+        t_status_arr(tt) := finished
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   nn <-- t_remaining_seats(tt) =
   BEGIN
-    nn := t_seats_arr(tt) - t_occupation_arr(tt)
+    VAR nseats, occ IN
+      nseats := t_seats_arr(tt);
+      occ := t_occupation_arr(tt);
+      nn := nseats - occ
+    END
   END;
 
   st <-- t_get_trip_status(tt) =

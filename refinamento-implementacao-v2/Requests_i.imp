@@ -23,12 +23,12 @@ INVARIANT
 INITIALISATION
   BEGIN
     VAR ii IN
-      ii := 1;
+      ii := req0;
       WHILE ii <= 100
       DO
         r_flag(ii) := FALSE;
-        r_trip_arr(ii) := 1;
-        r_passenger_arr(ii) := 1;
+        r_trip_arr(ii) := trip0;
+        r_passenger_arr(ii) := user0;
         r_seats_arr(ii) := 1;
         r_status_arr(ii) := refused;
         ii := ii + 1
@@ -43,66 +43,78 @@ INITIALISATION
 OPERATIONS
   rr <-- create_request(rq, tt, uu, nn) =
   BEGIN
-    IF rq : REQUESTS &
-       r_flag(rq) = FALSE &
-       tt : TRIPS &
-       uu : USERS &
-       nn : 1..max_seats
-    THEN
-      rr := ok;
-      r_flag(rq) := TRUE;
-      r_trip_arr(rq) := tt;
-      r_passenger_arr(rq) := uu;
-      r_seats_arr(rq) := nn;
-      r_status_arr(rq) := pending
-    ELSE
-      rr := failed
+    VAR fl IN
+      fl := r_flag(rq);
+      IF fl = FALSE &
+         nn >= 1 & nn <= max_seats
+      THEN
+        rr := ok;
+        r_flag(rq) := TRUE;
+        r_trip_arr(rq) := tt;
+        r_passenger_arr(rq) := uu;
+        r_seats_arr(rq) := nn;
+        r_status_arr(rq) := pending
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- set_accepted(rq) =
   BEGIN
-    IF rq : REQUESTS & r_flag(rq) = TRUE & r_status_arr(rq) = pending THEN
-      rr := ok;
-      r_status_arr(rq) := accepted
-    ELSE
-      rr := failed
+    VAR fl, st IN
+      fl := r_flag(rq);
+      st := r_status_arr(rq);
+      IF fl = TRUE & st = pending THEN
+        rr := ok;
+        r_status_arr(rq) := accepted
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- set_refused(rq) =
   BEGIN
-    IF rq : REQUESTS & r_flag(rq) = TRUE & r_status_arr(rq) = pending THEN
-      rr := ok;
-      r_status_arr(rq) := refused
-    ELSE
-      rr := failed
+    VAR fl, st IN
+      fl := r_flag(rq);
+      st := r_status_arr(rq);
+      IF fl = TRUE & st = pending THEN
+        rr := ok;
+        r_status_arr(rq) := refused
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- set_cancelled(rq) =
   BEGIN
-    IF rq : REQUESTS &
-       r_flag(rq) = TRUE &
-       (r_status_arr(rq) = pending or r_status_arr(rq) = accepted)
-    THEN
-      rr := ok;
-      r_status_arr(rq) := cancelled_req
-    ELSE
-      rr := failed
+    VAR fl, st IN
+      fl := r_flag(rq);
+      st := r_status_arr(rq);
+      IF fl = TRUE & (st = pending or st = accepted) THEN
+        rr := ok;
+        r_status_arr(rq) := cancelled_req
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- refuse_pending_of_trip(tt) =
   BEGIN
-    VAR ii IN
-      ii := 1;
+    VAR ii, fl, tr, st IN
+      ii := req0;
+      fl := FALSE;
+      tr := trip0;
+      st := refused;
       WHILE ii <= 100
       DO
-        IF r_flag(ii) = TRUE &
-           r_trip_arr(ii) = tt &
-           r_status_arr(ii) = pending
-        THEN
+        fl := r_flag(ii);
+        tr := r_trip_arr(ii);
+        st := r_status_arr(ii);
+        IF fl = TRUE & tr = tt & st = pending THEN
           r_status_arr(ii) := refused
         END;
         ii := ii + 1
@@ -117,13 +129,19 @@ OPERATIONS
 
   rr <-- cancel_active_of_trip(tt) =
   BEGIN
-    VAR ii IN
-      ii := 1;
+    VAR ii, fl, tr, st IN
+      ii := req0;
+      fl := FALSE;
+      tr := trip0;
+      st := refused;
       WHILE ii <= 100
       DO
-        IF r_flag(ii) = TRUE &
-           r_trip_arr(ii) = tt &
-           (r_status_arr(ii) = pending or r_status_arr(ii) = accepted)
+        fl := r_flag(ii);
+        tr := r_trip_arr(ii);
+        st := r_status_arr(ii);
+        IF fl = TRUE &
+           tr = tt &
+           (st = pending or st = accepted)
         THEN
           r_status_arr(ii) := cancelled_req
         END;
@@ -164,70 +182,90 @@ OPERATIONS
 
   bb <-- has_active_on(tt, uu) =
   BEGIN
-    VAR ii, found IN
-      ii := 1;
-      found := FALSE;
-      WHILE ii <= 100 & found = FALSE
+    VAR ii, fit_found, fl, tr, pp, st IN
+      ii := req0;
+      fit_found := FALSE;
+      fl := FALSE;
+      tr := trip0;
+      pp := user0;
+      st := refused;
+      WHILE ii <= 100 & fit_found = FALSE
       DO
-        IF r_flag(ii) = TRUE &
-           r_trip_arr(ii) = tt &
-           r_passenger_arr(ii) = uu &
-           (r_status_arr(ii) = pending or r_status_arr(ii) = accepted)
+        fl := r_flag(ii);
+        tr := r_trip_arr(ii);
+        pp := r_passenger_arr(ii);
+        st := r_status_arr(ii);
+        IF fl = TRUE &
+           tr = tt &
+           pp = uu &
+           (st = pending or st = accepted)
         THEN
-          found := TRUE
+          fit_found := TRUE
         END;
         ii := ii + 1
       INVARIANT
         ii : 1..101 &
-        found : BOOL
+        fit_found : BOOL
       VARIANT
         101 - ii
       END;
-      bb := found
+      bb := fit_found
     END
   END;
 
   bb <-- r_is_accepted_on(tt, uu) =
   BEGIN
-    VAR ii, found IN
-      ii := 1;
-      found := FALSE;
-      WHILE ii <= 100 & found = FALSE
+    VAR ii, fit_found, fl, tr, pp, st IN
+      ii := req0;
+      fit_found := FALSE;
+      fl := FALSE;
+      tr := trip0;
+      pp := user0;
+      st := refused;
+      WHILE ii <= 100 & fit_found = FALSE
       DO
-        IF r_flag(ii) = TRUE &
-           r_trip_arr(ii) = tt &
-           r_passenger_arr(ii) = uu &
-           r_status_arr(ii) = accepted
+        fl := r_flag(ii);
+        tr := r_trip_arr(ii);
+        pp := r_passenger_arr(ii);
+        st := r_status_arr(ii);
+        IF fl = TRUE &
+           tr = tt &
+           pp = uu &
+           st = accepted
         THEN
-          found := TRUE
+          fit_found := TRUE
         END;
         ii := ii + 1
       INVARIANT
         ii : 1..101 &
-        found : BOOL
+        fit_found : BOOL
       VARIANT
         101 - ii
       END;
-      bb := found
+      bb := fit_found
     END
   END;
 
   rq <-- min_fitting_pending =
   BEGIN
-    VAR ii, found IN
-      ii := 1;
-      found := FALSE;
-      rq := 1;
-      WHILE ii <= 100 & found = FALSE
+    VAR ii, fit_found, fl, st IN
+      ii := req0;
+      fit_found := FALSE;
+      rq := req0;
+      fl := FALSE;
+      st := refused;
+      WHILE ii <= 100 & fit_found = FALSE
       DO
-        IF r_flag(ii) = TRUE & r_status_arr(ii) = pending THEN
+        fl := r_flag(ii);
+        st := r_status_arr(ii);
+        IF fl = TRUE & st = pending THEN
           rq := ii;
-          found := TRUE
+          fit_found := TRUE
         END;
         ii := ii + 1
       INVARIANT
         ii : 1..101 &
-        found : BOOL &
+        fit_found : BOOL &
         rq : REQUESTS
       VARIANT
         101 - ii

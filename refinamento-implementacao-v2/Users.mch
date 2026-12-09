@@ -15,33 +15,47 @@ INITIALISATION
   u_score := {}
 OPERATIONS
   rr <-- u_register(uu) =
-    IF uu : USERS & uu /: u_users THEN
-      rr := ok ||
-      u_users := u_users \/ {uu} ||
-      u_verified := u_verified <+ {uu |-> FALSE} ||
-      u_score := u_score <+ {uu |-> 0}
-    ELSE
-      rr := failed
+    PRE
+      uu : USERS
+    THEN
+      IF uu /: u_users THEN
+        rr := ok ||
+        u_users := u_users \/ {uu} ||
+        u_verified := u_verified <+ {uu |-> FALSE} ||
+        u_score := u_score <+ {uu |-> 0}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- u_verify_user(uu) =
-    IF uu : u_users & u_verified(uu) = FALSE THEN
-      rr := ok ||
-      u_verified := u_verified <+ {uu |-> TRUE}
-    ELSE
-      rr := failed
+    PRE
+      uu : USERS
+    THEN
+      IF uu : u_users & u_verified(uu) = FALSE THEN
+        rr := ok ||
+        u_verified := u_verified <+ {uu |-> TRUE}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- u_set_score(uu, nn) =
-    IF uu : u_users & nn : 0..5 THEN
-      rr := ok ||
-      u_score := u_score <+ {uu |-> nn}
-    ELSE
-      rr := failed
+    PRE
+      uu : USERS &
+      nn : INT
+    THEN
+      IF uu : u_users & nn : 0..5 THEN
+        rr := ok ||
+        u_score := u_score <+ {uu |-> nn}
+      ELSE
+        rr := failed
+      END
     END;
 
   bb <-- u_is_verified(uu) =
     PRE
+      uu : USERS &
       uu : u_users
     THEN
       bb := u_verified(uu)
@@ -49,6 +63,7 @@ OPERATIONS
 
   nn <-- u_user_score(uu) =
     PRE
+      uu : USERS &
       uu : u_users
     THEN
       nn := u_score(uu)

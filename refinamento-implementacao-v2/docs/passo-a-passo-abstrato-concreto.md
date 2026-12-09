@@ -29,8 +29,8 @@ Há duas ordens úteis — não confundir.
 **Ordem lógica (quem refina / importa quem):**
 
 ```text
-Blablacar_ctx.mch  ← dicionário (SETS, REPORT, constantes); todo mundo SEES
-Blablacar_ctx_i    ← VALUES concretos (carriers finitos)
+Blablacar_ctx.mch  ← dicionário (enumerados, carriers 1..N, user0/trip0/…); todo mundo SEES
+Blablacar_ctx_i    ← VALUES concretos (espelha PROPERTIES; obrigatório no Atelier-B)
 
 Blablacar.mch      ← fachada abstrata (estado inteiro + regras + ANY)
     ↓ REFINES
@@ -114,7 +114,7 @@ Mutações devolvem `REPORT = {ok, failed}`.
 
 | Tipo | Forma na abstrata | Exemplo |
 |------|-------------------|---------|
-| Mutação defensiva | `IF guarda THEN rr := ok \|\| efeitos ELSE rr := failed` | `register`, `create_trip`, `accept_request` |
+| Mutação defensiva | `PRE` tipagem + `IF` guarda → `ok`/`failed` | `register`, `create_trip` (padrão RobustFifo) |
 | Query com contrato | `PRE P THEN resultado END` | `remaining_seats`, `get_driver` |
 | Escolha livre | `ANY x WHERE P THEN …` | `auto_accept_fitting`, `history_position` |
 
@@ -403,7 +403,9 @@ A inversa matemática vira **busca linear** no array do histórico.
 
 ### 4.3 Contexto
 
-`Blablacar_ctx` declara sets/constantes; `Blablacar_ctx_i` fixa `VALUES` (`max_seats = 8`, `max_hist = 50`, …) para gerar código.
+`Blablacar_ctx` declara enumerados, carriers `1..N`, `user0`/`trip0`/`loc0`/`req0`; `Blablacar_ctx_i` fixa o mesmo em `VALUES` (Atelier-B exige; também habilita o C). Carriers são constantes inteiras — não conjuntos deferidos — para `min` tipar no `.ref`.
+
+**`user0` / `req0` / … — por quê?** Nas `_i`, init de arrays totais e o índice do `WHILE` precisam de um valor tipado no carrier. O literal `1` é só `INTEGER`; o Atelier-B reclama (*INTEGER incompatible with TRIPS/USERS*). As constantes testemunho (`user0 : USERS & user0 = 1`, etc.), no estilo `ee0` do RobustFifo da aula, resolvem isso sem inventar “usuário especial” no domínio.
 
 ---
 

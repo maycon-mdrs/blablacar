@@ -33,7 +33,7 @@ Cada seta exige **obrigações de prova**: o nível de baixo deve se comportar, 
 | **SEES** | “Enxergar” conjuntos/constantes de outra máquina (aqui: `Blablacar_ctx`). |
 | **IMPORTS** | Na implementação: trazer máquinas menores e usá-las só via operações (encapsulamento). |
 | **CONCRETE_VARIABLES** | Variáveis concretas (arrays, inteiros) permitidas em implementações no Atelier-B. |
-| **VALUES** | Atribui valores finitos a conjuntos deferidos (`USERS = 1..20`, etc.), necessários para gerar código. |
+| **VALUES** | Na `_i` do contexto: concretiza carriers e testemunhos (`USERS = 1..20`, `user0 = 1`, …) para o tradutor B→C. |
 
 ### Por que não pular direto para `IMPLEMENTATION`?
 
@@ -94,26 +94,28 @@ A fachada abstrata ainda concentra *tudo*. Só na implementação `Blablacar_i` 
 Antes da máquina de negócio, existe o **contexto**: conjuntos e constantes compartilhados.
 
 ```text
-SETS: USERS, TRIPS, LOCATIONS, REQUESTS (deferidos)
-      TRIP_STATUS, REQ_STATUS, REPORT (enumerados)
-CONSTANTS: min_score, max_seats, max_hist
+SETS: TRIP_STATUS, REQ_STATUS, REPORT (enumerados)
+CONSTANTS:
+  USERS = 1..20, TRIPS = 1..50, LOCATIONS = 1..30, REQUESTS = 1..100
+  min_score, max_seats, max_hist
+  user0, trip0, loc0, req0   (= 1, tipados no carrier)
 ```
 
-- **Conjuntos deferidos**: existem, mas o tamanho ainda não está fixado na especificação.
+- **Carriers inteiros** (não deferidos): para o Atelier-B aceitar `min` / aritmética / loops já na abstrata e no `.ref`.
 - **Enumerados**: valores nomeados (`open`, `full`, `ok`, `failed`, …).
 - **`REPORT = {ok, failed}`**: base da programação defensiva na fachada.
+- **`user0` / `trip0` / `loc0` / `req0`**: testemunhos tipados (padrão `ee0` do RobustFifo).
 
-A implementação do contexto, `Blablacar_ctx_i`, só faz uma coisa crucial:
+**Por que existem?** O literal `1` é `INTEGER`. Arrays `USERS --> …` / `TRIPS --> …` (e o índice do `WHILE` quando o domínio é o carrier) exigem valor **do tipo do carrier**. Sem `user0 : USERS & user0 = 1` (e análogos), o type-check rejeita `arr(ii) := 1` e `ii := 1` com *incompatible types* / *INTEGER vs USERS|TRIPS*. Não são entidades de negócio — só dummies tipados para init e loops.
+
+A implementação do contexto, `Blablacar_ctx_i`, **repete** tudo em `VALUES` (o Atelier-B exige, mesmo com igualdades no `PROPERTIES`):
 
 ```text
 VALUES
-  USERS = 1..20;
-  TRIPS = 1..50;
-  LOCATIONS = 1..30;
-  REQUESTS = 1..100
+  USERS = 1..20;  TRIPS = 1..50;  LOCATIONS = 1..30;  REQUESTS = 1..100;
+  min_score = 0;  max_seats = 8;  max_hist = 50;
+  user0 = 1;  trip0 = 1;  loc0 = 1;  req0 = 1
 ```
-
-Isso **fecha** os conjuntos deferidos em intervalos finitos, para o tradutor gerar arrays e `Main.c` poder demoar o sistema. Sem `VALUES`, não há código executável com carriers infinitos/abstratos.
 
 ---
 
@@ -147,7 +149,7 @@ Essas regras **não desaparecem** nas camadas seguintes: ou continuam escritas, 
 
 ### Estilo das operações
 
-Mutações usam `IF ... THEN rr := ok || ... ELSE rr := failed`. Consultas usam `PRE` (ex.: `remaining_seats`, `history_at`).
+Mutações usam `PRE` (só tipagem do parâmetro) + `IF ... THEN rr := ok || ... ELSE rr := failed` (padrão RobustFifo / Atelier-B). Consultas usam `PRE` de contrato (ex.: `remaining_seats`, `history_at`).
 
 Dois pontos **ainda abstratos demais** para virar código direto:
 
@@ -366,7 +368,7 @@ O usuário das operações `u_register`, etc. continua vendo o mesmo contrato; p
 | `u_score` | `u_score_arr` | `u_score = (u_set <| u_score_arr)` |
 
 - `\/` e `<+` viram atribuições `u_flag(uu) := TRUE`, etc.
-- Inicialização abstrata `{}` vira loop que zera os arrays (`WHILE ii <= 20`, alinhado a `USERS = 1..20`).
+- Inicialização abstrata `{}` vira loop que zera os arrays (`ii := user0; WHILE ii <= 20`, alinhado a `USERS = 1..20`).
 - `||` some; entra `;` (sequência).
 
 **O que manteve:** mesmas operações, mesma lógica de `ok`/`failed`.  
@@ -431,7 +433,7 @@ Carriers finitos do `VALUES` limitam a demo (no máximo 20 usuários, 50 viagens
 
 | Transição | Tipo de passo | Mantém | Muda | Motivo |
 |-----------|---------------|--------|------|--------|
-| `ctx` ? `ctx_i` | Fechar carriers | Nomes dos sets/constantes | `VALUES` finitos | Permitir código |
+| `ctx` ? `ctx_i` | Concretizar carriers/`user0` | Nomes das constantes | `VALUES` (= `PROPERTIES`) | Type-check + C |
 | `Blablacar` ? `BlablacarR` | Refinamento de não-determinismo | Estado, quase todas as ops | `ANY`?`min`/`~`; PRE implícito; invariante tipado | Determinismo + POs menores |
 | `BlablacarR` ? `Blablacar_i` | Implementação + estruturação | Interface da fachada | `IMPORTS`; ligação; `;` / `WHILE`; orquestração | Modularizar e traduzir |
 | `Users` ? `Users_i` (e análogos) | Refinamento de dados | Interface do componente | Conjuntos/funções ? arrays + loops | Representação executável |

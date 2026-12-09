@@ -12,15 +12,18 @@ INITIALISATION
   h_hist := {}
 OPERATIONS
   rr <-- append(tt) =
-    IF tt : TRIPS &
-       h_history_len < max_hist &
-       tt /: ran(h_hist)
+    PRE
+      tt : TRIPS
     THEN
-      rr := ok ||
-      h_history_len := h_history_len + 1 ||
-      h_hist := h_hist <+ {(h_history_len + 1) |-> tt}
-    ELSE
-      rr := failed
+      IF h_history_len < max_hist &
+         tt /: ran(h_hist)
+      THEN
+        rr := ok ||
+        h_history_len := h_history_len + 1 ||
+        h_hist := h_hist <+ {(h_history_len + 1) |-> tt}
+      ELSE
+        rr := failed
+      END
     END;
 
   nn <-- h_history_length =
@@ -30,6 +33,7 @@ OPERATIONS
 
   tt <-- h_history_at(ii) =
     PRE
+      ii : 1..max_hist &
       ii : 1..h_history_len
     THEN
       tt := h_hist(ii)
@@ -40,6 +44,6 @@ OPERATIONS
       tt : TRIPS &
       tt : ran(h_hist)
     THEN
-      nn := h_hist~(tt)
+      nn := (h_hist~)(tt)
     END
 END

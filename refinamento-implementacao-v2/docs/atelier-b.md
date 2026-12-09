@@ -27,3 +27,14 @@ Explicação didática (o `.ref` não é “cortado” em módulos; o `_i` impor
 ## Tradução
 
 Após traduzir, use [`../c/Main.c`](../c/Main.c). Carriers finitos em `VALUES` limitam a demo.
+
+## Pegadinhas do type-check (v2)
+
+| Problema | Correção no projeto |
+|----------|---------------------|
+| Parâmetro sem tipo (`uu has not been typed`) | Mutações: `PRE uu : USERS THEN IF … ok/failed` |
+| `min` exige conjunto inteiro | Carriers `USERS = 1..20` etc. no `PROPERTIES` (não `SETS` deferido) |
+| Literal `1` é `INTEGER`, não `USERS`/`TRIPS`/… | `user0`/`trip0`/`loc0`/`req0` no ctx (`: CARRIER & = 1`); usar no init/`WHILE` (padrão `ee0` RobustFifo) |
+| “constants have not been valued” | `VALUES` completo em `Blablacar_ctx_i` |
+| Identificador com 1 caractere (`r`) | Usar `rx` / `rq` (≥ 2 caracteres) |
+| B0: parâmetro tipado com variável abstrata (`tt : trips`) | Tipar no carrier concreto primeiro: `tt : TRIPS & tt : trips` |

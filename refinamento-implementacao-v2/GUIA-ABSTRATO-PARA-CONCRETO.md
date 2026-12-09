@@ -71,7 +71,7 @@ flowchart TB
 | `Blablacar_i.imp` | IMPLEMENTATION: orquestra `IMPORTS`; ligação com estado das peças |
 | `Users.mch` … | MACHINE das peças (estado fatiado) |
 | `Users_i.imp` … | IMPLEMENTATION: arrays + loops; ligação com a peça abstrata |
-| `Blablacar_ctx` / `_i` | Sets/constantes; `VALUES` concretos para gerar código |
+| `Blablacar_ctx` / `_i` | Enumerados + carriers `1..N` + `user0`/… (testemunhos tipados: `1` sozinho é INTEGER); `VALUES` no `_i` |
 
 **Pegadinha:** `IMPLEMENTATION` **já é** um refinamento (o último). Não precisa ter `.ref` se a distância for pequena — mas POs ficam mais pesadas.
 
@@ -467,7 +467,7 @@ Podem ocorrer no **mesmo** arquivo (muitas vezes na `_i`), ou separados (v2: com
 - `ANY`, `CHOICE`, `PRE` (na ops da `_i`)
 - `||` paralelo abstrato (use `;`)
 - Conjuntos “matemáticos” como tipo de variável concreta sem biblioteca
-- Sets adiados sem `VALUES` no ctx_i
+- Carriers sem `VALUES` no ctx_i (mesmo já iguais no `PROPERTIES`)
 
 ### Por que isso gera C
 Cada construto permitido tem tradução óbvia (`WHILE`→`while`, array→`array[]`, enum→`enum`). O Atelier-B só emite código da cadeia de **implementações**.

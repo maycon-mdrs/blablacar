@@ -5,9 +5,12 @@ Entrega 2 enxuta (em relação à v1):
 - Topo: `Blablacar → BlablacarR → Blablacar_i`
 - `Blablacar_i` importa **Users**, **Trips**, **Requests**, **History**
 - Componentes: `M → _i` (sem `*R` intermediário)
-- Mutações defensivas: `REPORT = {ok, failed}`
+- Mutações defensivas: `PRE` (tipagem) + `IF` → `REPORT = {ok, failed}`
+- Contexto: carriers `1..N` (para `min`), testemunhos `user0`/`trip0`/…, `VALUES` no `ctx_i`
 
 A raiz do repositório permanece a especificação abstrata da entrega 1. Trabalhe nesta pasta.
+
+Documento único atualizado: [`DOCUMENTACAO-COMPLETA.md`](DOCUMENTACAO-COMPLETA.md).
 
 ## Documentação
 

@@ -35,7 +35,7 @@ flowchart TB
 
 | Artefato | Papel |
 |----------|--------|
-| `Blablacar_ctx.mch` / `_i.imp` | `REPORT`, `max_hist`, `VALUES` |
+| `Blablacar_ctx.mch` / `_i.imp` | carriers `1..N`, `user0`/…, `REPORT`, `VALUES` |
 | `Blablacar.mch` | Fachada defensiva |
 | `BlablacarR.ref` | Remove `ANY` |
 | `Blablacar_i.imp` | IMPORTS Users, Trips, Requests, History |

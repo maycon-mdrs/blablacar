@@ -4,5 +4,12 @@ VALUES
   USERS = 1..20;
   TRIPS = 1..50;
   LOCATIONS = 1..30;
-  REQUESTS = 1..100
+  REQUESTS = 1..100;
+  min_score = 0;
+  max_seats = 8;
+  max_hist = 50;
+  user0 = 1;
+  trip0 = 1;
+  loc0 = 1;
+  req0 = 1
 END

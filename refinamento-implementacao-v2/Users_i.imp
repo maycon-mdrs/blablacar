@@ -17,7 +17,7 @@ INVARIANT
 INITIALISATION
   BEGIN
     VAR ii IN
-      ii := 1;
+      ii := user0;
       WHILE ii <= 20
       DO
         u_flag(ii) := FALSE;
@@ -38,33 +38,43 @@ INITIALISATION
 OPERATIONS
   rr <-- u_register(uu) =
   BEGIN
-    IF uu : USERS & u_flag(uu) = FALSE THEN
-      rr := ok;
-      u_flag(uu) := TRUE;
-      u_verified_arr(uu) := FALSE;
-      u_score_arr(uu) := 0
-    ELSE
-      rr := failed
+    VAR fl IN
+      fl := u_flag(uu);
+      IF fl = FALSE THEN
+        rr := ok;
+        u_flag(uu) := TRUE;
+        u_verified_arr(uu) := FALSE;
+        u_score_arr(uu) := 0
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- u_verify_user(uu) =
   BEGIN
-    IF uu : USERS & u_flag(uu) = TRUE & u_verified_arr(uu) = FALSE THEN
-      rr := ok;
-      u_verified_arr(uu) := TRUE
-    ELSE
-      rr := failed
+    VAR fl, vv IN
+      fl := u_flag(uu);
+      vv := u_verified_arr(uu);
+      IF fl = TRUE & vv = FALSE THEN
+        rr := ok;
+        u_verified_arr(uu) := TRUE
+      ELSE
+        rr := failed
+      END
     END
   END;
 
   rr <-- u_set_score(uu, nn) =
   BEGIN
-    IF uu : USERS & u_flag(uu) = TRUE & nn : 0..5 THEN
-      rr := ok;
-      u_score_arr(uu) := nn
-    ELSE
-      rr := failed
+    VAR fl IN
+      fl := u_flag(uu);
+      IF fl = TRUE & nn >= 0 & nn <= 5 THEN
+        rr := ok;
+        u_score_arr(uu) := nn
+      ELSE
+        rr := failed
+      END
     END
   END;
 

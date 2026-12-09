@@ -34,89 +34,116 @@ INITIALISATION
   t_occupation := {}
 OPERATIONS
   rr <-- t_create_trip(tt, dd, oo, dest, nn, pp) =
-    IF tt : TRIPS &
-       tt /: t_trips &
-       dd : USERS &
-       oo : LOCATIONS &
-       dest : LOCATIONS &
-       oo /= dest &
-       nn : 1..max_seats &
-       pp : NAT
+    PRE
+      tt : TRIPS &
+      dd : USERS &
+      oo : LOCATIONS &
+      dest : LOCATIONS &
+      nn : NAT &
+      pp : NAT
     THEN
-      rr := ok ||
-      t_trips := t_trips \/ {tt} ||
-      t_driver := t_driver <+ {tt |-> dd} ||
-      t_origin := t_origin <+ {tt |-> oo} ||
-      t_destination := t_destination <+ {tt |-> dest} ||
-      t_seats := t_seats <+ {tt |-> nn} ||
-      t_price := t_price <+ {tt |-> pp} ||
-      t_trip_status := t_trip_status <+ {tt |-> open} ||
-      t_occupation := t_occupation <+ {tt |-> 0}
-    ELSE
-      rr := failed
+      IF tt /: t_trips &
+         oo /= dest &
+         nn : 1..max_seats
+      THEN
+        rr := ok ||
+        t_trips := t_trips \/ {tt} ||
+        t_driver := t_driver <+ {tt |-> dd} ||
+        t_origin := t_origin <+ {tt |-> oo} ||
+        t_destination := t_destination <+ {tt |-> dest} ||
+        t_seats := t_seats <+ {tt |-> nn} ||
+        t_price := t_price <+ {tt |-> pp} ||
+        t_trip_status := t_trip_status <+ {tt |-> open} ||
+        t_occupation := t_occupation <+ {tt |-> 0}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- add_occupation(tt, nn) =
-    IF tt : t_trips &
-       t_trip_status(tt) = open &
-       nn : 1..max_seats &
-       t_occupation(tt) + nn <= t_seats(tt)
+    PRE
+      tt : TRIPS &
+      nn : NAT
     THEN
-      IF t_occupation(tt) + nn = t_seats(tt) THEN
-        rr := ok ||
-        t_occupation := t_occupation <+ {tt |-> t_occupation(tt) + nn} ||
-        t_trip_status := t_trip_status <+ {tt |-> full}
+      IF tt : t_trips &
+         t_trip_status(tt) = open &
+         nn : 1..max_seats &
+         t_occupation(tt) + nn <= t_seats(tt)
+      THEN
+        IF t_occupation(tt) + nn = t_seats(tt) THEN
+          rr := ok ||
+          t_occupation := t_occupation <+ {tt |-> t_occupation(tt) + nn} ||
+          t_trip_status := t_trip_status <+ {tt |-> full}
+        ELSE
+          rr := ok ||
+          t_occupation := t_occupation <+ {tt |-> t_occupation(tt) + nn}
+        END
       ELSE
-        rr := ok ||
-        t_occupation := t_occupation <+ {tt |-> t_occupation(tt) + nn}
+        rr := failed
       END
-    ELSE
-      rr := failed
     END;
 
   rr <-- release_occupation(tt, nn) =
-    IF tt : t_trips &
-       t_trip_status(tt) : {open, full} &
-       nn : 1..max_seats &
-       t_occupation(tt) >= nn
+    PRE
+      tt : TRIPS &
+      nn : NAT
     THEN
-      rr := ok ||
-      t_occupation := t_occupation <+ {tt |-> t_occupation(tt) - nn} ||
-      t_trip_status := t_trip_status <+ {tt |-> open}
-    ELSE
-      rr := failed
+      IF tt : t_trips &
+         t_trip_status(tt) : {open, full} &
+         nn : 1..max_seats &
+         t_occupation(tt) >= nn
+      THEN
+        rr := ok ||
+        t_occupation := t_occupation <+ {tt |-> t_occupation(tt) - nn} ||
+        t_trip_status := t_trip_status <+ {tt |-> open}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- clear_occupation(tt) =
-    IF tt : t_trips & t_trip_status(tt) : {open, full} THEN
-      rr := ok ||
-      t_occupation := t_occupation <+ {tt |-> 0} ||
-      t_trip_status := t_trip_status <+ {tt |-> cancelled}
-    ELSE
-      rr := failed
+    PRE
+      tt : TRIPS
+    THEN
+      IF tt : t_trips & t_trip_status(tt) : {open, full} THEN
+        rr := ok ||
+        t_occupation := t_occupation <+ {tt |-> 0} ||
+        t_trip_status := t_trip_status <+ {tt |-> cancelled}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- set_ongoing(tt) =
-    IF tt : t_trips &
-       t_trip_status(tt) : {open, full} &
-       t_occupation(tt) >= 1
+    PRE
+      tt : TRIPS
     THEN
-      rr := ok ||
-      t_trip_status := t_trip_status <+ {tt |-> ongoing}
-    ELSE
-      rr := failed
+      IF tt : t_trips &
+         t_trip_status(tt) : {open, full} &
+         t_occupation(tt) >= 1
+      THEN
+        rr := ok ||
+        t_trip_status := t_trip_status <+ {tt |-> ongoing}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- set_finished(tt) =
-    IF tt : t_trips & t_trip_status(tt) = ongoing THEN
-      rr := ok ||
-      t_trip_status := t_trip_status <+ {tt |-> finished}
-    ELSE
-      rr := failed
+    PRE
+      tt : TRIPS
+    THEN
+      IF tt : t_trips & t_trip_status(tt) = ongoing THEN
+        rr := ok ||
+        t_trip_status := t_trip_status <+ {tt |-> finished}
+      ELSE
+        rr := failed
+      END
     END;
 
   nn <-- t_remaining_seats(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       nn := t_seats(tt) - t_occupation(tt)
@@ -124,6 +151,7 @@ OPERATIONS
 
   st <-- t_get_trip_status(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       st := t_trip_status(tt)
@@ -131,6 +159,7 @@ OPERATIONS
 
   dd <-- t_get_driver(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       dd := t_driver(tt)
@@ -138,6 +167,7 @@ OPERATIONS
 
   oo <-- t_get_origin(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       oo := t_origin(tt)
@@ -145,6 +175,7 @@ OPERATIONS
 
   de <-- t_get_destination(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       de := t_destination(tt)
@@ -152,6 +183,7 @@ OPERATIONS
 
   pp <-- t_get_price(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       pp := t_price(tt)
@@ -159,6 +191,7 @@ OPERATIONS
 
   nn <-- t_get_seats(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       nn := t_seats(tt)
@@ -166,6 +199,7 @@ OPERATIONS
 
   nn <-- t_get_occupation(tt) =
     PRE
+      tt : TRIPS &
       tt : t_trips
     THEN
       nn := t_occupation(tt)

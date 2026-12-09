@@ -25,7 +25,8 @@ INVARIANT
   verified : users --> BOOL &
   score : users --> 0..5 &
   trips <: TRIPS &
-  driver : trips --> users &
+  driver : trips --> USERS &
+  ran(driver) <: users &
   origin : trips --> LOCATIONS &
   destination : trips --> LOCATIONS &
   seats : trips --> 1..max_seats &
@@ -33,12 +34,15 @@ INVARIANT
   trip_status : trips --> TRIP_STATUS &
   occupation : trips --> 0..max_seats &
   requests <: REQUESTS &
-  req_trip : requests --> trips &
-  req_passenger : requests --> users &
+  req_trip : requests --> TRIPS &
+  ran(req_trip) <: trips &
+  req_passenger : requests --> USERS &
+  ran(req_passenger) <: users &
   req_seats : requests --> 1..max_seats &
   req_status : requests --> REQ_STATUS &
   history_len : 0..max_hist &
-  hist : 1..history_len >-> trips &
+  hist : 1..history_len >-> TRIPS &
+  ran(hist) <: trips &
   !tt.(tt : trips => origin(tt) /= destination(tt)) &
   !rr.(rr : requests => req_passenger(rr) /= driver(req_trip(rr))) &
   !rr.(rr : requests => req_seats(rr) <= seats(req_trip(rr))) &
@@ -75,119 +79,153 @@ INITIALISATION
   hist := {}
 OPERATIONS
   rr <-- register(uu) =
-    IF uu : USERS & uu /: users THEN
-      rr := ok ||
-      users := users \/ {uu} ||
-      verified := verified <+ {uu |-> FALSE} ||
-      score := score <+ {uu |-> 0}
-    ELSE
-      rr := failed
+    PRE
+      uu : USERS
+    THEN
+      IF uu /: users THEN
+        rr := ok ||
+        users := users \/ {uu} ||
+        verified := verified <+ {uu |-> FALSE} ||
+        score := score <+ {uu |-> 0}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- verify_user(uu) =
-    IF uu : users & verified(uu) = FALSE THEN
-      rr := ok ||
-      verified := verified <+ {uu |-> TRUE}
-    ELSE
-      rr := failed
+    PRE
+      uu : USERS
+    THEN
+      IF uu : users & verified(uu) = FALSE THEN
+        rr := ok ||
+        verified := verified <+ {uu |-> TRUE}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- set_score(uu, nn) =
-    IF uu : users & nn : 0..5 THEN
-      rr := ok ||
-      score := score <+ {uu |-> nn}
-    ELSE
-      rr := failed
+    PRE
+      uu : USERS &
+      nn : INT
+    THEN
+      IF uu : users & nn : 0..5 THEN
+        rr := ok ||
+        score := score <+ {uu |-> nn}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- create_trip(tt, dd, oo, dest, nn, pp) =
-    IF tt : TRIPS &
-       tt /: trips &
-       dd : users &
-       verified(dd) = TRUE &
-       oo : LOCATIONS &
-       dest : LOCATIONS &
-       oo /= dest &
-       nn : 1..max_seats &
-       pp : NAT
+    PRE
+      tt : TRIPS &
+      dd : USERS &
+      oo : LOCATIONS &
+      dest : LOCATIONS &
+      nn : NAT &
+      pp : NAT
     THEN
-      rr := ok ||
-      trips := trips \/ {tt} ||
-      driver := driver <+ {tt |-> dd} ||
-      origin := origin <+ {tt |-> oo} ||
-      destination := destination <+ {tt |-> dest} ||
-      seats := seats <+ {tt |-> nn} ||
-      price := price <+ {tt |-> pp} ||
-      trip_status := trip_status <+ {tt |-> open} ||
-      occupation := occupation <+ {tt |-> 0}
-    ELSE
-      rr := failed
+      IF tt /: trips &
+         dd : users &
+         verified(dd) = TRUE &
+         oo /= dest &
+         nn : 1..max_seats
+      THEN
+        rr := ok ||
+        trips := trips \/ {tt} ||
+        driver := driver <+ {tt |-> dd} ||
+        origin := origin <+ {tt |-> oo} ||
+        destination := destination <+ {tt |-> dest} ||
+        seats := seats <+ {tt |-> nn} ||
+        price := price <+ {tt |-> pp} ||
+        trip_status := trip_status <+ {tt |-> open} ||
+        occupation := occupation <+ {tt |-> 0}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- request_ride(rq, tt, uu, nn) =
-    IF rq : REQUESTS &
-       rq /: requests &
-       tt : trips &
-       trip_status(tt) = open &
-       uu : users &
-       verified(uu) = TRUE &
-       score(uu) >= min_score &
-       uu /= driver(tt) &
-       nn : 1..max_seats &
-       nn <= seats(tt) &
-       occupation(tt) < seats(tt) &
-       !r1.(r1 : requests &
-             req_trip(r1) = tt &
-             req_passenger(r1) = uu
-             => req_status(r1) /: {pending, accepted})
+    PRE
+      rq : REQUESTS &
+      tt : TRIPS &
+      uu : USERS &
+      nn : NAT
     THEN
-      rr := ok ||
-      requests := requests \/ {rq} ||
-      req_trip := req_trip <+ {rq |-> tt} ||
-      req_passenger := req_passenger <+ {rq |-> uu} ||
-      req_seats := req_seats <+ {rq |-> nn} ||
-      req_status := req_status <+ {rq |-> pending}
-    ELSE
-      rr := failed
+      IF rq /: requests &
+         tt : trips &
+         trip_status(tt) = open &
+         uu : users &
+         verified(uu) = TRUE &
+         score(uu) >= min_score &
+         uu /= driver(tt) &
+         nn : 1..max_seats &
+         nn <= seats(tt) &
+         occupation(tt) < seats(tt) &
+         !r1.(r1 : requests &
+               req_trip(r1) = tt &
+               req_passenger(r1) = uu
+               => req_status(r1) /: {pending, accepted})
+      THEN
+        rr := ok ||
+        requests := requests \/ {rq} ||
+        req_trip := req_trip <+ {rq |-> tt} ||
+        req_passenger := req_passenger <+ {rq |-> uu} ||
+        req_seats := req_seats <+ {rq |-> nn} ||
+        req_status := req_status <+ {rq |-> pending}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- accept_request(rq, uu) =
-    IF rq : requests &
-       uu : users &
-       uu = driver(req_trip(rq)) &
-       req_status(rq) = pending &
-       trip_status(req_trip(rq)) = open &
-       occupation(req_trip(rq)) + req_seats(rq) <= seats(req_trip(rq))
+    PRE
+      rq : REQUESTS &
+      uu : USERS
     THEN
-      LET tt, others BE
-        tt = req_trip(rq) &
-        others = (req_trip~[{req_trip(rq)}] /\ req_status~[{pending}]) - {rq}
-      IN
-        IF occupation(tt) + req_seats(rq) = seats(tt) THEN
-          rr := ok ||
-          occupation := occupation <+ {tt |-> occupation(tt) + req_seats(rq)} ||
-          trip_status := trip_status <+ {tt |-> full} ||
-          req_status := (req_status <+ {rq |-> accepted}) <+ (others * {refused})
-        ELSE
-          rr := ok ||
-          occupation := occupation <+ {tt |-> occupation(tt) + req_seats(rq)} ||
-          req_status := req_status <+ {rq |-> accepted}
+      IF rq : requests &
+         uu : users &
+         uu = driver(req_trip(rq)) &
+         req_status(rq) = pending &
+         trip_status(req_trip(rq)) = open &
+         occupation(req_trip(rq)) + req_seats(rq) <= seats(req_trip(rq))
+      THEN
+        LET tt, others BE
+          tt = req_trip(rq) &
+          others = (req_trip~[{req_trip(rq)}] /\ req_status~[{pending}]) - {rq}
+        IN
+          IF occupation(tt) + req_seats(rq) = seats(tt) THEN
+            rr := ok ||
+            occupation := occupation <+ {tt |-> occupation(tt) + req_seats(rq)} ||
+            trip_status := trip_status <+ {tt |-> full} ||
+            req_status := (req_status <+ {rq |-> accepted}) <+ (others * {refused})
+          ELSE
+            rr := ok ||
+            occupation := occupation <+ {tt |-> occupation(tt) + req_seats(rq)} ||
+            req_status := req_status <+ {rq |-> accepted}
+          END
         END
+      ELSE
+        rr := failed
       END
-    ELSE
-      rr := failed
     END;
 
   rr <-- refuse_request(rq, uu) =
-    IF rq : requests &
-       uu : users &
-       uu = driver(req_trip(rq)) &
-       req_status(rq) = pending
+    PRE
+      rq : REQUESTS &
+      uu : USERS
     THEN
-      rr := ok ||
-      req_status := req_status <+ {rq |-> refused}
-    ELSE
-      rr := failed
+      IF rq : requests &
+         uu : users &
+         uu = driver(req_trip(rq)) &
+         req_status(rq) = pending
+      THEN
+        rr := ok ||
+        req_status := req_status <+ {rq |-> refused}
+      ELSE
+        rr := failed
+      END
     END;
 
   rr <-- auto_accept_fitting =
@@ -223,82 +261,103 @@ OPERATIONS
     END;
 
   rr <-- cancel_request(rq, uu) =
-    IF rq : requests &
-       uu : users &
-       uu = req_passenger(rq) &
-       req_status(rq) : {pending, accepted} &
-       trip_status(req_trip(rq)) : {open, full}
+    PRE
+      rq : REQUESTS &
+      uu : USERS
     THEN
-      LET tt BE
-        tt = req_trip(rq)
-      IN
-        IF req_status(rq) = accepted THEN
-          rr := ok ||
-          occupation := occupation <+ {tt |-> occupation(tt) - req_seats(rq)} ||
-          trip_status := trip_status <+ {tt |-> open} ||
-          req_status := req_status <+ {rq |-> cancelled_req}
-        ELSE
-          rr := ok ||
-          req_status := req_status <+ {rq |-> cancelled_req}
+      IF rq : requests &
+         uu : users &
+         uu = req_passenger(rq) &
+         req_status(rq) : {pending, accepted} &
+         trip_status(req_trip(rq)) : {open, full}
+      THEN
+        LET tt BE
+          tt = req_trip(rq)
+        IN
+          IF req_status(rq) = accepted THEN
+            rr := ok ||
+            occupation := occupation <+ {tt |-> occupation(tt) - req_seats(rq)} ||
+            trip_status := trip_status <+ {tt |-> open} ||
+            req_status := req_status <+ {rq |-> cancelled_req}
+          ELSE
+            rr := ok ||
+            req_status := req_status <+ {rq |-> cancelled_req}
+          END
         END
+      ELSE
+        rr := failed
       END
-    ELSE
-      rr := failed
     END;
 
   rr <-- cancel_trip(tt, uu) =
-    IF tt : trips &
-       uu : users &
-       uu = driver(tt) &
-       trip_status(tt) : {open, full}
+    PRE
+      tt : TRIPS &
+      uu : USERS
     THEN
-      LET active BE
-        active = req_trip~[{tt}] /\ req_status~[{pending, accepted}]
-      IN
-        rr := ok ||
-        trip_status := trip_status <+ {tt |-> cancelled} ||
-        occupation := occupation <+ {tt |-> 0} ||
-        req_status := req_status <+ (active * {cancelled_req})
+      IF tt : trips &
+         uu : users &
+         uu = driver(tt) &
+         trip_status(tt) : {open, full}
+      THEN
+        LET active BE
+          active = req_trip~[{tt}] /\ req_status~[{pending, accepted}]
+        IN
+          rr := ok ||
+          trip_status := trip_status <+ {tt |-> cancelled} ||
+          occupation := occupation <+ {tt |-> 0} ||
+          req_status := req_status <+ (active * {cancelled_req})
+        END
+      ELSE
+        rr := failed
       END
-    ELSE
-      rr := failed
     END;
 
   rr <-- start_trip(tt, uu) =
-    IF tt : trips &
-       uu : users &
-       uu = driver(tt) &
-       trip_status(tt) : {open, full} &
-       occupation(tt) >= 1
+    PRE
+      tt : TRIPS &
+      uu : USERS
     THEN
-      LET pendings BE
-        pendings = req_trip~[{tt}] /\ req_status~[{pending}]
-      IN
-        rr := ok ||
-        trip_status := trip_status <+ {tt |-> ongoing} ||
-        req_status := req_status <+ (pendings * {refused})
+      IF tt : trips &
+         uu : users &
+         uu = driver(tt) &
+         trip_status(tt) : {open, full} &
+         occupation(tt) >= 1
+      THEN
+        LET pendings BE
+          pendings = req_trip~[{tt}] /\ req_status~[{pending}]
+        IN
+          rr := ok ||
+          trip_status := trip_status <+ {tt |-> ongoing} ||
+          req_status := req_status <+ (pendings * {refused})
+        END
+      ELSE
+        rr := failed
       END
-    ELSE
-      rr := failed
     END;
 
   rr <-- finish_trip(tt, uu) =
-    IF tt : trips &
-       uu : users &
-       uu = driver(tt) &
-       trip_status(tt) = ongoing &
-       history_len < max_hist
+    PRE
+      tt : TRIPS &
+      uu : USERS
     THEN
-      rr := ok ||
-      trip_status := trip_status <+ {tt |-> finished} ||
-      history_len := history_len + 1 ||
-      hist := hist <+ {(history_len + 1) |-> tt}
-    ELSE
-      rr := failed
+      IF tt : trips &
+         uu : users &
+         uu = driver(tt) &
+         trip_status(tt) = ongoing &
+         history_len < max_hist
+      THEN
+        rr := ok ||
+        trip_status := trip_status <+ {tt |-> finished} ||
+        history_len := history_len + 1 ||
+        hist := hist <+ {(history_len + 1) |-> tt}
+      ELSE
+        rr := failed
+      END
     END;
 
   nn <-- remaining_seats(tt) =
     PRE
+      tt : TRIPS &
       tt : trips
     THEN
       nn := seats(tt) - occupation(tt)
@@ -339,6 +398,7 @@ OPERATIONS
 
   bb <-- is_verified(uu) =
     PRE
+      uu : USERS &
       uu : users
     THEN
       bb := verified(uu)
@@ -346,6 +406,7 @@ OPERATIONS
 
   nn <-- user_score(uu) =
     PRE
+      uu : USERS &
       uu : users
     THEN
       nn := score(uu)
@@ -353,6 +414,7 @@ OPERATIONS
 
   st <-- get_trip_status(tt) =
     PRE
+      tt : TRIPS &
       tt : trips
     THEN
       st := trip_status(tt)
@@ -360,6 +422,7 @@ OPERATIONS
 
   st <-- get_req_status(rq) =
     PRE
+      rq : REQUESTS &
       rq : requests
     THEN
       st := req_status(rq)
@@ -367,6 +430,7 @@ OPERATIONS
 
   nn <-- get_req_seats(rq) =
     PRE
+      rq : REQUESTS &
       rq : requests
     THEN
       nn := req_seats(rq)
@@ -374,6 +438,8 @@ OPERATIONS
 
   bb <-- is_accepted_on(tt, uu) =
     PRE
+      tt : TRIPS &
+      uu : USERS &
       tt : trips &
       uu : users
     THEN
@@ -390,6 +456,7 @@ OPERATIONS
 
   dd <-- get_driver(tt) =
     PRE
+      tt : TRIPS &
       tt : trips
     THEN
       dd := driver(tt)
@@ -397,6 +464,7 @@ OPERATIONS
 
   oo <-- get_origin(tt) =
     PRE
+      tt : TRIPS &
       tt : trips
     THEN
       oo := origin(tt)
@@ -404,6 +472,7 @@ OPERATIONS
 
   de <-- get_destination(tt) =
     PRE
+      tt : TRIPS &
       tt : trips
     THEN
       de := destination(tt)
@@ -411,6 +480,7 @@ OPERATIONS
 
   pp <-- get_price(tt) =
     PRE
+      tt : TRIPS &
       tt : trips
     THEN
       pp := price(tt)
@@ -423,6 +493,7 @@ OPERATIONS
 
   tt <-- history_at(ii) =
     PRE
+      ii : 1..max_hist &
       ii : 1..history_len
     THEN
       tt := hist(ii)
@@ -430,6 +501,7 @@ OPERATIONS
 
   nn <-- history_position(tt) =
     PRE
+      tt : TRIPS &
       tt : trips &
       trip_status(tt) = finished &
       tt : ran(hist)

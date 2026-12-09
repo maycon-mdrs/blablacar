@@ -130,5 +130,5 @@ Trocar: substituir stub pelos arquivos traduzidos e recompilar. Ajustar nomes em
 | Item | Status |
 |------|--------|
 | `probcli` / Atelier no PATH desta máquina | não encontrado — validação GUI manual |
-| Carriers finitos (`VALUES` no ctx_i) | limitam demo (ids 1..N) |
+| Carriers `1..N` + `VALUES` no ctx_i (+ `user0`/…) | limitam demo; tipam `min` e loops |
 | Stub ≠ C gerado | só para exercitar UI; substituir antes da apresentação |
